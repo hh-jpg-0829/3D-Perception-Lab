@@ -4,6 +4,10 @@
 
 第二阶段读取 KITTI Velodyne 二进制点云，校验记录并统计 XYZ 和强度范围。格式、演示命令及样本来源见[KITTI 点云读取](docs/kitti_pointcloud.md)。
 
+第三阶段对点云做 ROI 裁剪与 Voxel 体素降采样。手算例子、真实点云对比图的运行方法和验收标准见[点云基础处理](docs/pointcloud_processing.md)。
+
+各阶段验收状态、测试记录和 Step 报告见[项目总进度](reports/PROJECT_PROGRESS.md)。
+
 ## 环境
 
 在项目根目录打开 PowerShell。首次创建环境时，先确认 `python` 指向 Python 3.11，再创建虚拟环境并安装依赖。已配置好 `.venv` 的工作区可以直接运行下一节。
@@ -29,10 +33,11 @@ $env:PYTHONPATH = (Resolve-Path -LiteralPath .\src).Path
 | 目录 | 用途 |
 |---|---|
 | `src/perception_lab/geometry/` | 刚体变换实现 |
-| `src/perception_lab/pointcloud/` | KITTI 单帧读取、校验与统计 |
+| `src/perception_lab/pointcloud/` | KITTI 单帧读取、校验、统计、ROI 裁剪与体素降采样 |
 | `tests/` | 旋转方向、变换顺序、数值误差和输入形状测试 |
 | `scripts/` | 可运行的演示 |
 | `docs/` | 数学约定、推导和手算例子 |
+| `reports/` | 总进度、逐步测试与实验报告 |
 | `configs/` | 预留给后续实验配置 |
 | `outputs/` | 预留给本地实验输出，由 Git 忽略 |
 

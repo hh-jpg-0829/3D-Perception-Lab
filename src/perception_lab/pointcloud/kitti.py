@@ -31,13 +31,13 @@ def load_kitti_bin(file_path: str | PathLike[str]) -> NDArray[np.float32]:
     return points
 
 
-def validate_point_cloud(points: np.ndarray) -> None:
-    """检查点云的形状、非空性和有限值，失败时抛出异常。"""
+def validate_point_cloud(points: np.ndarray, *, allow_empty: bool = False) -> None:
+    """检查点云的形状、类型和有限值，默认要求至少包含一个点。"""
     if not isinstance(points, np.ndarray):
         raise TypeError("Point cloud must be a NumPy array.")
     if points.ndim != 2 or points.shape[1] != _VALUES_PER_POINT:
         raise ValueError(f"Expected point cloud shape (N, 4), got {points.shape}.")
-    if points.shape[0] == 0:
+    if points.shape[0] == 0 and not allow_empty:
         raise ValueError("Point cloud is empty.")
     if points.dtype.kind not in "fiu":
         raise TypeError(f"Point cloud must have a real numeric dtype, got {points.dtype}.")
