@@ -1,0 +1,42 @@
+# 3D-Perception-Lab
+
+第一阶段用 NumPy 在 CPU 上学习三维坐标系和刚体变换。演示使用三个合成点，涵盖绕轴旋转、平移以及正逆变换。数学推导和手算例子见[坐标系约定](docs/coordinate_conventions.md)。
+
+## 环境
+
+在项目根目录打开 PowerShell。首次创建环境时，先确认 `python` 指向 Python 3.11，再创建虚拟环境并安装依赖。已配置好 `.venv` 的工作区可以直接运行下一节。
+
+~~~powershell
+python -c "import sys; print(sys.version); print(sys.executable)"
+python -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+~~~
+
+## 测试与演示
+
+~~~powershell
+$env:PYTHONPATH = (Resolve-Path -LiteralPath .\src).Path
+& .\.venv\Scripts\python.exe -B -m pytest -v tests/test_transforms.py
+& .\.venv\Scripts\python.exe -B .\scripts\demo_transform.py
+~~~
+
+`PYTHONPATH` 让当前 PowerShell 会话启动的 Python 能找到 `src` 中的包。无需激活环境，命令已显式使用 `.venv` 的解释器。
+
+## 目录
+
+| 目录 | 用途 |
+|---|---|
+| `src/perception_lab/geometry/` | 刚体变换实现 |
+| `tests/` | 旋转方向、变换顺序、数值误差和输入形状测试 |
+| `scripts/` | 可运行的演示 |
+| `docs/` | 数学约定、推导和手算例子 |
+| `configs/` | 预留给后续实验配置 |
+| `outputs/` | 预留给本地实验输出，由 Git 忽略 |
+
+## 验收标准
+
+- 三个轴的正向直角旋转与手算一致，旋转矩阵满足正交性和行列式为 1。
+- 纯平移、先旋转后平移和多点广播得到预期坐标，输出 shape 与点输入一致。
+- 逆变换恢复输入点，绝对误差不超过 `1e-12`。
+- `(0, 3)` 空点集可以变换，错误的点、矩阵或平移 shape 触发 `ValueError`。
+- 测试全数通过，演示报告 `Round trip passed: True`。
