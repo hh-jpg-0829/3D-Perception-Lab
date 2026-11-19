@@ -2,6 +2,8 @@
 
 第一阶段用 NumPy 在 CPU 上学习三维坐标系和刚体变换。演示使用三个合成点，涵盖绕轴旋转、平移以及正逆变换。数学推导和手算例子见[坐标系约定](docs/coordinate_conventions.md)。
 
+第二阶段读取 KITTI Velodyne 二进制点云，校验记录并统计 XYZ 和强度范围。格式、演示命令及样本来源见[KITTI 点云读取](docs/kitti_pointcloud.md)。
+
 ## 环境
 
 在项目根目录打开 PowerShell。首次创建环境时，先确认 `python` 指向 Python 3.11，再创建虚拟环境并安装依赖。已配置好 `.venv` 的工作区可以直接运行下一节。
@@ -27,6 +29,7 @@ $env:PYTHONPATH = (Resolve-Path -LiteralPath .\src).Path
 | 目录 | 用途 |
 |---|---|
 | `src/perception_lab/geometry/` | 刚体变换实现 |
+| `src/perception_lab/pointcloud/` | KITTI 单帧读取、校验与统计 |
 | `tests/` | 旋转方向、变换顺序、数值误差和输入形状测试 |
 | `scripts/` | 可运行的演示 |
 | `docs/` | 数学约定、推导和手算例子 |
