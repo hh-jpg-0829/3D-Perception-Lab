@@ -12,7 +12,7 @@ from zlib import crc32
 import numpy as np
 
 from demo_pointcloud_processing import ROI_MAX, ROI_MIN, VOXEL_SIZE
-from perception_lab.pointcloud import crop_roi, load_kitti_bin, voxel_downsample
+from perception_lab.pointcloud import crop_roi, crop_roi_mask, load_kitti_bin, voxel_downsample
 
 FRAME_CRC32 = {
     "000000.bin": 0xCC8537D7,
@@ -67,7 +67,8 @@ def measure(operation, *args) -> tuple[np.ndarray, float, float]:
 def main() -> None:
     frames = Path(__file__).resolve().parents[1] / "data/kitti_odometry/sequences/04/velodyne"
     print(f"ROI {ROI_MIN} to {ROI_MAX}; voxel {VOXEL_SIZE:g} m; {MEASURED_RUNS} timed calls per function")
-    print("frame,crc32,raw,roi,voxel,roi_ms,voxel_ms,roi_peak_MiB,voxel_peak_MiB,max_centroid_error")
+    print("frame,crc32,raw,roi,voxel,roi_ms,voxel_ms,roi_peak_MiB,voxel_peak_MiB,"
+          "max_centroid_error,roi_mask_mismatches")
 
     for name, expected_crc in FRAME_CRC32.items():
         path = frames / name
@@ -78,6 +79,14 @@ def main() -> None:
 
         raw = load_kitti_bin(path)
         raw.flags.writeable = False
+        mask = crop_roi_mask(raw, ROI_MIN, ROI_MAX)
+        expected_mask = np.fromiter(
+            (ROI_MIN[0] <= x <= ROI_MAX[0] and ROI_MIN[1] <= y <= ROI_MAX[1]
+             and ROI_MIN[2] <= z <= ROI_MAX[2] for x, y, z, _ in iter_unpack("<4f", raw_bytes)),
+            dtype=np.bool_, count=len(raw),
+        )
+        mismatches = np.count_nonzero(mask != expected_mask)
+        np.testing.assert_array_equal(mask, expected_mask)
         roi, roi_ms, roi_peak = measure(crop_roi, raw, ROI_MIN, ROI_MAX)
         roi.flags.writeable = False
         voxel, voxel_ms, voxel_peak = measure(voxel_downsample, roi, VOXEL_SIZE)
@@ -90,7 +99,7 @@ def main() -> None:
         centroid_error = np.max(np.abs(voxel - reference[2]), initial=0.0)
         print(
             f"{name},{checksum:08x},{len(raw)},{len(roi)},{len(voxel)},"
-            f"{roi_ms:.3f},{voxel_ms:.3f},{roi_peak:.3f},{voxel_peak:.3f},{centroid_error:g}"
+            f"{roi_ms:.3f},{voxel_ms:.3f},{roi_peak:.3f},{voxel_peak:.3f},{centroid_error:g},{mismatches}"
         )
 
 

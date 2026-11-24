@@ -1,0 +1,16 @@
+{
+  "frame_ranges": "inclusive",
+  "sequences": {
+    "04": {"scans": [0, 270], "image_2": [0, 29]},
+    "07": {"scans": [327, 476]}
+  },
+  "dataset_layout": {
+    "scan": "sequences/{sequence}/velodyne/{frame:06d}.bin",
+    "labels": "sequences/{sequence}/labels/{frame:06d}.label",
+    "image_2": "sequences/{sequence}/image_2/{frame:06d}.png",
+    "calib": "sequences/{sequence}/calib.txt",
+    "poses": "poses/{sequence}.txt"
+  },
+  "smoke": {"04": [0, 2]},
+  "stage_4_trajectories": {"04": [0, 149], "07": [327, 476]}
+}

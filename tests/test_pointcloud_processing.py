@@ -3,7 +3,35 @@
 import numpy as np
 import pytest
 
-from perception_lab.pointcloud import crop_roi, voxel_downsample
+from perception_lab.pointcloud import crop_roi, crop_roi_mask, voxel_downsample
+
+
+def test_roi_mask_preserves_closed_bounds_and_aligns_labels_with_original_rows():
+    points = np.array([
+        [9, 1, 1, 0], [0, 0, 0, 0.5], [0, 1, 4, 1],
+        [2, 2, 2, 0.8], [0, 0, 0, 0.5], [1, -1, 1, 1],
+    ], dtype=np.float32)
+    points.flags.writeable = False
+    labels = np.array([10, 40, 12, 48, 60, 19], dtype=np.uint32)
+    lower, upper = (0, 0, 0), (2, 2, 2)
+    mask = crop_roi_mask(points, lower, upper)
+    assert mask.shape == (len(points),) and mask.dtype == np.bool_
+    np.testing.assert_array_equal(np.flatnonzero(mask), [1, 3, 4])
+    np.testing.assert_array_equal(labels[mask], [40, 48, 60])
+    np.testing.assert_array_equal(crop_roi(points, lower, upper), points[mask])
+
+
+@pytest.mark.parametrize("points", [np.empty((0, 4)), np.full((2, 4), 9.0)])
+def test_roi_mask_returns_correct_length_when_no_rows_survive(points):
+    mask = crop_roi_mask(points, [0, 0, 0], [1, 1, 1])
+    assert mask.shape == (len(points),) and mask.dtype == np.bool_
+    assert not mask.any()
+
+
+@pytest.mark.parametrize("shape", [(4,), (0, 3), (2, 5)])
+def test_roi_mask_rejects_invalid_cloud_shape(shape):
+    with pytest.raises(ValueError, match="shape"):
+        crop_roi_mask(np.zeros(shape), [0, 0, 0], [1, 1, 1])
 
 
 def test_crop_roi_includes_both_boundaries_and_checks_all_three_axes():
@@ -38,6 +66,27 @@ def test_crop_roi_allows_a_zero_width_axis():
     cropped = crop_roi(points, [0, 0, 0], [0, 3, 3])
 
     np.testing.assert_array_equal(cropped, points[:1])
+
+
+@pytest.mark.parametrize("bound_dtype", [np.float64, np.longdouble])
+def test_crop_roi_compares_large_integer_points_to_floating_bounds_exactly(bound_dtype):
+    limit = 2**53
+    points = np.array(
+        [[-limit - 1, 0, 0, 1], [-limit, 0, 0, 2], [limit, 0, 0, 3], [limit + 1, 0, 0, 4]],
+        dtype=np.int64,
+    )
+    lower = np.array([-limit, 0, 0], dtype=bound_dtype)
+    upper = np.array([limit, 0, 0], dtype=bound_dtype)
+
+    np.testing.assert_array_equal(crop_roi(points, lower, upper), points[1:3])
+
+
+def test_crop_roi_detects_reversed_mixed_integer_bounds_without_rounding():
+    lower = np.array([2**63 + 1, 0, 0], dtype=np.uint64)
+    upper = np.array([2**63 - 1, 0, 0], dtype=np.int64)
+
+    with pytest.raises(ValueError, match="less than or equal"):
+        crop_roi(np.empty((0, 4)), lower, upper)
 
 
 @pytest.mark.parametrize(
@@ -111,6 +160,39 @@ def test_voxel_downsample_uses_floor_for_negative_values_and_exact_faces():
     np.testing.assert_allclose(
         sampled, [[-1.25, 0, 0, 0.1], [-0.625, 0, 0, 0.5], [0.375, 0, 0, 0.4], [1, 0, 0, 0.8]]
     )
+
+
+@pytest.mark.parametrize("face_number", [19, -3])
+def test_voxel_downsample_separates_decimal_face_from_its_lower_neighbor(face_number):
+    size = 0.3
+    face = face_number * size
+    points = np.zeros((3, 4))
+    points[:, 0] = [np.nextafter(face, -np.inf), face, np.nextafter(face, np.inf)]
+    points[:, 3] = [1, 3, 5]
+
+    sampled = voxel_downsample(points, size)
+
+    assert sampled.shape == (2, 4)
+    np.testing.assert_array_equal(sampled[:, 3], [1, 4])
+
+
+@pytest.mark.parametrize("first_x", [2**53, 2**63 - 2])
+def test_voxel_downsample_keeps_large_neighboring_integer_cells_separate(first_x):
+    points = np.array([[first_x, 0, 0, 1], [first_x + 1, 0, 0, 2]], dtype=np.int64)
+
+    sampled = voxel_downsample(points, 1.0)
+
+    assert sampled.shape == (2, 4)
+    np.testing.assert_array_equal(sampled[:, 3], [1, 2])
+
+
+def test_voxel_downsample_uses_exact_large_integer_size():
+    size = 2**53 + 1
+    points = np.array([[size - 1, 0, 0, 1], [size, 0, 0, 2]], dtype=np.int64)
+
+    sampled = voxel_downsample(points, size)
+
+    np.testing.assert_array_equal(sampled[:, 3], [1, 2])
 
 
 def test_crop_roi_and_voxel_downsample_match_the_worked_example():
