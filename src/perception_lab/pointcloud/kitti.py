@@ -31,6 +31,23 @@ def load_kitti_bin(file_path: str | PathLike[str]) -> NDArray[np.float32]:
     return points
 
 
+def load_semantickitti_label(
+    file_path: str | PathLike[str], *, expected_points: int | None = None
+) -> NDArray[np.uint32]:
+    """Read SemanticKITTI uint32 labels in scan row order and return the low 16 semantic bits."""
+    path = Path(file_path)
+    with path.open("rb") as stream:
+        size = fstat(stream.fileno()).st_size
+        if not size or size % 4:
+            raise ValueError(f"{path}: expected a nonempty array of 4-byte labels.")
+        if expected_points is not None and size // 4 != expected_points:
+            raise ValueError(f"{path}: {size // 4} labels for {expected_points} original scan points.")
+        labels = np.fromfile(stream, dtype="<u4")
+        if labels.nbytes != size:
+            raise ValueError(f"{path}: file length changed during read.")
+    return labels & np.uint32(0xFFFF)
+
+
 def validate_point_cloud(points: np.ndarray, *, allow_empty: bool = False) -> None:
     """检查点云的形状、类型和有限值，默认要求至少包含一个点。"""
     if not isinstance(points, np.ndarray):

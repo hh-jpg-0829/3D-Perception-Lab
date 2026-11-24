@@ -86,24 +86,104 @@ def _voxel_indices(xyz: np.ndarray, size: np.ndarray, dtype: np.dtype) -> np.nda
     return indices
 
 
-def voxel_downsample(points: np.ndarray, voxel_size: float) -> np.ndarray:
-    """按以坐标原点为参考的立方体素分组，返回每个体素的 XYZ 和强度均值。"""
+def _voxel_input(points, voxel_size):
     validate_point_cloud(points, allow_empty=True)
     size = np.asarray(voxel_size)
     if size.ndim != 0 or size.dtype.kind not in "fiu" or not np.isfinite(size) or size <= 0:
         raise ValueError("voxel_size must be a positive, finite real scalar.")
 
     result_dtype = np.result_type(points.dtype, np.float32)
-    if len(points) == 0:
-        return np.empty((0, 4), dtype=result_dtype)
-
     working_dtype = np.result_type(points.dtype, size.dtype, np.float64)
-    voxel_indices = _voxel_indices(points[:, :3], size, working_dtype)
+    indices = _voxel_indices(points[:, :3], size, working_dtype)
+    return indices, result_dtype, working_dtype
 
-    _, group, counts = np.unique(voxel_indices, axis=0, return_inverse=True, return_counts=True)
+
+def _reference_means(points, indices, result_dtype, working_dtype):
+    _, group, counts = np.unique(indices, axis=0, return_inverse=True, return_counts=True)
     sums = np.zeros((len(counts), 4), dtype=working_dtype)
     with np.errstate(over="ignore", invalid="ignore"):
         np.add.at(sums, group, points)
     if not np.isfinite(sums).all():
         raise ValueError("Voxel sums exceed the floating-point range.")
-    return (sums / counts[:, None]).astype(result_dtype, copy=False)
+    return (sums / counts[:, None]).astype(result_dtype, copy=False), group
+
+
+def voxel_downsample_reference(points: np.ndarray, voxel_size: float) -> np.ndarray:
+    """使用原来的三列分组和输入顺序累加，供等价性和性能对照。"""
+    return _reference_means(points, *_voxel_input(points, voxel_size))[0]
+
+
+def _packed_keys(indices):
+    # 用 Python 整数检查三个跨度的乘积，再在 int64 内做混合进制编码。
+    columns = indices.T
+    minima = [int(c.min()) for c in columns]
+    widths = [int(c.max()) - lo + 1 for c, lo in zip(columns, minima)]
+    if widths[0] * widths[1] * widths[2] > np.iinfo(np.int64).max:
+        return None
+    key = columns[0] - minima[0]
+    for axis in (1, 2):
+        key *= widths[axis]
+        key += columns[axis] - minima[axis]
+    return key
+
+
+def _exact_block_sums(points, largest_group, working_dtype):
+    """Check whether every possible group sum is exact in the accumulator dtype."""
+    precision = np.finfo(working_dtype).nmant + 1
+    growth = (int(largest_group) - 1).bit_length()
+    if points.dtype.kind in "iu":
+        peak = max(abs(int(points.min())), abs(int(points.max())))
+        return peak.bit_length() + growth <= precision
+    source_precision = np.finfo(points.dtype).nmant + 1
+    if source_precision + growth > precision:
+        return False
+    # A common binary unit for every addend bounds the width of any partial sum.
+    magnitude = np.abs(points)
+    low = np.min(magnitude, where=magnitude != 0, initial=np.inf)
+    if not np.isfinite(low):
+        return True
+    _, low_exp = np.frexp(low)
+    _, high_exp = np.frexp(magnitude.max())
+    return int(high_exp) - int(low_exp) + source_precision + growth <= precision
+
+
+def _downsample(points, voxel_size, *, return_inverse):
+    indices, result_dtype, working_dtype = _voxel_input(points, voxel_size)
+    if not len(points):
+        return np.empty((0, 4), dtype=result_dtype), np.empty(0, dtype=np.intp)
+    keys = _packed_keys(indices)
+    if keys is None:
+        return _reference_means(points, indices, result_dtype, working_dtype)
+    order = np.argsort(keys, kind="stable")
+    sorted_keys = keys[order]
+    starts = np.r_[0, np.flatnonzero(sorted_keys[1:] != sorted_keys[:-1]) + 1]
+    counts = np.diff(np.r_[starts, len(points)])
+    ordered = points[order].astype(working_dtype, copy=False)
+    exact = _exact_block_sums(points, counts.max(), working_dtype)
+    group_sorted = None
+    if return_inverse or not exact:
+        group_sorted = np.repeat(np.arange(len(starts)), counts)
+    with np.errstate(over="ignore", invalid="ignore"):
+        if exact:
+            sums = np.add.reduceat(ordered, starts, axis=0)
+        else:
+            # 保留旧 API 对抵消、溢出等不精确求和的逐点累加次序。
+            sums = np.zeros((len(starts), 4), dtype=working_dtype)
+            np.add.at(sums, group_sorted, ordered)
+    if not np.isfinite(sums).all():
+        raise ValueError("Voxel sums exceed the floating-point range.")
+    inverse = None
+    if return_inverse:
+        inverse = np.empty(len(points), dtype=np.intp)
+        inverse[order] = group_sorted
+    return (sums / counts[:, None]).astype(result_dtype, copy=False), inverse
+
+
+def voxel_downsample(points: np.ndarray, voxel_size: float) -> np.ndarray:
+    """按原点对齐的立方体素返回 XYZ 与强度均值，维持原字典序。"""
+    return _downsample(points, voxel_size, return_inverse=False)[0]
+
+
+def voxel_downsample_with_inverse(points: np.ndarray, voxel_size: float):
+    """同时返回每个原始输入行所属的输出体素下标。"""
+    return _downsample(points, voxel_size, return_inverse=True)

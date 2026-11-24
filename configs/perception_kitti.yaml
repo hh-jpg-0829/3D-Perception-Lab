@@ -1,0 +1,25 @@
+# 场景参数在验证集实验前冻结。坐标与尺寸的单位为米。
+roi:
+  min_bound: [-10.0, -12.0, -2.5]
+  max_bound: [35.0, 12.0, 2.0]
+ground:
+  method: piecewise
+  seed: 0
+  parameters:
+    distance_threshold: 0.10
+    max_iterations: 100
+    seed_z_max: -1.0
+    max_tilt_deg: 15.0
+    min_height: -2.3
+    max_height: -1.2
+    min_support: 30
+    max_boundary_jump: 0.25
+voxel:
+  voxel_size: 0.20
+dbscan:
+  eps: 0.60
+  min_samples: 5
+aabb:
+  min_points: 8
+  min_size: [0.10, 0.10, 0.15]
+  max_size: [20.0, 20.0, 5.0]
