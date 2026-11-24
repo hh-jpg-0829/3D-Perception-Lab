@@ -1,0 +1,6 @@
+# Image_2 projection. Extrinsic changes are applied in Velodyne coordinates.
+min_depth: 0.1
+rotation_deg: 1.0
+translation_m: 0.05
+# Velodyne Euclidean range in meters: <15, [15,30], >30.
+range_edges_m: [15.0, 30.0]
