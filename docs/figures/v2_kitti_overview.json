@@ -1,0 +1,13 @@
+{
+  "input_sha256": {
+    "000000.bin": "58984d9a458893866941ccbd449b76cf82acd80f4dbbf477fa90a7a63ca3dcdf",
+    "perception_kitti.yaml": "bc0f4773ad23f5e2cd46b36e35dabfd96fed14c7193b5d2864506f3e65629db6",
+    "depth.png": "4d761b3c3ae04af834d90d2121e2bb5680f3d2d28c89e917e3d308b767d40468",
+    "trajectories.npz": "450c4249fef8bff8fd0b2bb373bdcaafb42e9048492840c269820d681c19c093"
+  },
+  "roi_points": 72273,
+  "predicted_ground": 56606,
+  "boxes": 15,
+  "trajectory_frames": 150,
+  "image_processing": "Original rendered depth overlay scaled to panel"
+}

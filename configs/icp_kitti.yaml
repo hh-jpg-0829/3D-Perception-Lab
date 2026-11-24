@@ -1,0 +1,15 @@
+# Shared closed ROI, ground fit and seed are read from perception_kitti.yaml.
+# Windows and file layout are read from v2_dataset_scope.json.
+sampling:
+  all_voxel: 0.30
+  nonground_voxel: 0.25
+  ground_voxel: 1.00
+registration:
+  max_dist: 1.25
+  max_iterations: 30
+  translation_tol: 0.002
+  rotation_tol: 0.0005  # radians
+  rmse_tol: 0.0001
+  min_pairs: 6
+evaluation:
+  gaps: [1, 5, 10]
