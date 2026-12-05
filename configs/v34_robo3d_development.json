@@ -1,0 +1,19 @@
+{
+  "windows": {"04": [190, 270], "07": [327, 476]},
+  "conditions": ["clean", "beam_missing", "incomplete_echo"],
+  "seeds": [1205, 1206],
+  "training_seeds": [20261127, 20261128, 20261129],
+  "roi": [[-10, -12, -2.5], [35, 12, 2]],
+  "randomness": "Independent frame-keyed MT19937 seeded with integer SeedSequence([seed, int(sequence), frame, 1 if beam_missing else 2]).generate_state(1)[0].",
+  "authors": {"robo3d_commit": "481a3b8634b2d291b84736cab1b546ed266efafa", "mapping_sha256": "c39f77a2ca297f5dd43c4b5da09f343fcd0bbfeac8b923a823e14d5cd87adb62", "patchworkpp_version": "1.4.1"},
+  "severity": "Light. 16 beam draws with replacement from rings 4..58; or drop floor(0.75*n) without replacement from each mapped vehicle class 1..5 with n>10 in the full scan.",
+  "evaluation": "Give each algorithm the same surviving full scan. Map predictions to the same surviving closed ROI source rows. Score strict and expanded on original labels, ignore 0/1. Compare each corrupted prediction to its CLEAN prediction restricted to the same surviving rows as well as reporting the ordinary observed-set scores.",
+  "detector": "Patchwork++ default KITTI height 1.73; restart at each sequence/condition/perturbation seed; preserve chronological history. Evaluate P0 1x and the clean development-selected candidate with every frozen training seed and no retraining. An identical selected and baseline model counts as one distinct method.",
+  "common_failure": {
+    "expanded_iou_drop": 0.02,
+    "terrain_recall_drop": 0.05,
+    "min_terrain": 100,
+    "min_fraction_each_window": 0.1,
+    "rule": "Predeclared per-frame deterioration vs clean on identical surviving points: all models (Patchwork++, all three original seeds, all three candidate seeds) exceed the threshold on BOTH corruption seeds at the same frame. Primary expanded IoU; secondary terrain recall requires >=100 surviving terrain points in each seed. A cross-window pattern requires >=10% of eligible frames in EACH sequence; publish both counts even when this fails. This samples consecutive development frames only."
+  }
+}

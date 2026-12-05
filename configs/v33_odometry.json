@@ -1,0 +1,11 @@
+{
+  "baseline_sampling": "C",
+  "initializer": "constant_velocity",
+  "normal_k": 10,
+  "min_planarity": 0.2,
+  "huber_delta_m": 0.10,
+  "submap": {"window": 4, "voxel": 0.30, "radius": 45.0, "max_points": 18000, "max_per_sweep": 10000},
+  "huber_selection": "Single design chosen from 04/128-129 residual scale before running I2/I4. No formal-test selection.",
+  "official_version": "kiss-icp==1.3.0",
+  "predefined_groups": {"I0": "point_to_point", "I1": "point_to_plane", "I2": "huber", "I3": "submap", "I4": "huber_submap", "I5": "official_kiss"}
+}

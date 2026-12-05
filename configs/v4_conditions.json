@@ -1,0 +1,25 @@
+{
+  "version": "v4.r0.1",
+  "conditions": {
+    "clean": {},
+    "random_dropout": {"probability": 0.3},
+    "sector_dropout": {"width_deg": 30.0},
+    "beam_missing": {"draws": 16},
+    "gaussian_noise": {"sigma_m": 0.05},
+    "outlier_injection": {"fraction": 0.01},
+    "cross_talk": {"fraction": 0.006, "sigma_xyzi": 3.0},
+    "incomplete_echo": {"intensity_quantile": 0.25, "drop_fraction": 0.75}
+  },
+  "provenance": {
+    "clean": "Measured KITTI XYZI reference",
+    "beam_missing": "Robo3D KITTI-C beam selection, single-frame RNG, scan acquisition order required",
+    "cross_talk": "Robo3D KITTI-C crosstalk, single-frame RNG, all four XYZI channels perturbed without clipping",
+    "incomplete_echo": "Project simulation: random thinning within the low-intensity quantile including ties. Uses no labels or boxes.",
+    "random_dropout": "Project simulation: independent Bernoulli row deletion",
+    "sector_dropout": "Project simulation: one seeded uniform azimuthal start, half-open arc, full elevation",
+    "gaussian_noise": "Project simulation: independent Gaussian perturbation in XYZ metres, intensity unchanged",
+    "outlier_injection": "Project simulation: independent uniform XYZ within scan extent, sampled observed intensity"
+  },
+  "official_commit": "481a3b8634b2d291b84736cab1b546ed266efafa",
+  "official_kitti_c_generators": "https://github.com/worldbench/Robo3D/tree/481a3b8634b2d291b84736cab1b546ed266efafa/create/kitti_c"
+}

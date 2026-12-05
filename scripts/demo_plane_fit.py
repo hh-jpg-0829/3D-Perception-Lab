@@ -11,6 +11,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
 from perception_lab.pointcloud import crop_roi, fit_plane_ransac, load_kitti_bin
+from perception_lab.run_artifacts import publish_directory
 
 PROJECT = Path(__file__).resolve().parents[1]
 SCANS = PROJECT / "data/kitti_odometry/sequences/04/velodyne"
@@ -88,7 +89,7 @@ def render(output_dir: Path) -> None:
             writer = csv.DictWriter(file, fieldnames=rows[0])
             writer.writeheader()
             writer.writerows(rows)
-        product.rename(output_dir)
+        publish_directory(product, output_dir)
     print(f"Saved: {output_dir.resolve()}")
 
 

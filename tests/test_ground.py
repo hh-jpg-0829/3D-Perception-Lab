@@ -17,7 +17,8 @@ METHODS = [segment_ground_single, segment_ground_piecewise]
 
 
 @pytest.mark.parametrize("method", METHODS)
-def test_wall_dominance_recovers_road(method):
+@pytest.mark.parametrize("size", [None, 0.25])
+def test_wall_dominance_recovers_road(method, size):
     road = surface(np.linspace(-9, 34, 20), np.linspace(-6, 6, 10), lambda x, y: -1.75)
     y, z = np.meshgrid(np.linspace(-6, 6, 40), np.linspace(-1.45, 2, 20))
     wall = np.column_stack((np.full(y.size, 7.0), y.ravel(), z.ravel()))
@@ -25,16 +26,17 @@ def test_wall_dominance_recovers_road(method):
     xyz = np.concatenate((wall, road))
     true = np.arange(len(xyz)) >= len(wall)
     for seed in (0, 7, 13):
-        _, ground = method(xyz, seed=seed)
+        _, ground = method(xyz, seed=seed, config=GroundConfig(fit_voxel_size=size))
         iou = np.count_nonzero(ground & true) / np.count_nonzero(ground | true)
         assert iou >= 0.96
 
 
 @pytest.mark.parametrize("method", METHODS)
-def test_pure_wall_rejects_ground(method):
+@pytest.mark.parametrize("size", [None, 0.30])
+def test_pure_wall_rejects_ground(method, size):
     y, z = np.meshgrid(np.linspace(-10, 10, 24), np.linspace(-2.3, 2, 14))
     xyz = np.column_stack((np.ones(y.size), y.ravel(), z.ravel()))
-    planes, mask = method(xyz)
+    planes, mask = method(xyz, config=GroundConfig(fit_voxel_size=size))
     assert mask.dtype == np.bool_ and not mask.any()
     if method is segment_ground_piecewise:
         assert all(segment.plane is None for segment in planes)
@@ -42,10 +44,11 @@ def test_pure_wall_rejects_ground(method):
         assert planes is None
 
 
-def test_far_ramp_uses_local_height_and_all_points_vote():
+@pytest.mark.parametrize("size", [None, 0.30])
+def test_far_ramp_uses_local_height_and_all_points_vote(size):
     xyz = surface(np.linspace(-10, 35, 91), np.linspace(-5, 5, 13),
                   lambda x, y: -2.12 + np.tan(np.deg2rad(6)) * np.maximum(x - 20, 0))
-    segments, mask = segment_ground_piecewise(xyz, seed=5)
+    segments, mask = segment_ground_piecewise(xyz, seed=5, config=GroundConfig(fit_voxel_size=size))
     assert all(segment.source == "local" for segment in segments)
     far = segments[2].plane
     assert -far[3] / far[2] < -2.3
@@ -125,7 +128,45 @@ def test_rejects_empty_without_ground_and_validates_inputs(method):
     {"distance_threshold": 0.0}, {"min_support": 2}, {"max_iterations": False},
     {"max_tilt_deg": 90}, {"min_height": 0}, {"max_boundary_jump": -1},
     {"seed_z_max": np.nan},
+    {"x_edges": (0, 1, 2)}, {"x_edges": (0, 3, 3, 4)}, {"x_edges": (0, 2, 3, np.inf)},
+    {"fit_voxel_size": 0}, {"fit_voxel_size": -1}, {"fit_voxel_size": np.nan},
+    {"fit_voxel_size": True},
 ])
 def test_invalid_settings(changes):
     with pytest.raises(ValueError):
         replace(GroundConfig(), **changes)
+
+
+@pytest.mark.parametrize("size", [None, 0.30])
+def test_configured_edges_use_local_frame_and_clip_points(size):
+    edges = (38.1, 43.1, 48.1, 53.1)
+    xs = np.unique(np.r_[np.arange(38.1, 53.1, .45), edges])
+    xyz = surface(xs, np.arange(-3., 3.1, .5), lambda x, y: -1.72)
+    xyz = np.vstack(([[38.09, 0, -1.72], [53.11, 0, -1.72]], xyz))
+    segs, mask = segment_ground_piecewise(xyz, config=GroundConfig(x_edges=list(edges), fit_voxel_size=size))
+    assert [s.source for s in segs] == ["local"] * 3
+    np.testing.assert_array_equal(mask, np.arange(len(xyz)) >= 2)
+
+
+def test_voxel_centroid_model_classifies_each_original_return_in_its_input_order():
+    road = surface(np.arange(-9., 35., .5), np.arange(-3., 3.1, .5), lambda x, y: -1.75)
+    obstacle = road[::13] + [0.01, 0.01, 0.18]  # shares a voxel with a ground point
+    raw = np.vstack((road, road, road, obstacle))
+    order = np.random.default_rng(9).permutation(len(raw))
+    raw = raw[order].astype(np.float32)
+    raw.setflags(write=False)
+    config = GroundConfig(fit_voxel_size=.5)
+    segs, mask = segment_ground_piecewise(raw, config=config)
+    assert mask.shape == (len(raw),) and mask.dtype == bool
+    np.testing.assert_array_equal(mask, order < 3*len(road))
+    assert all(seg.source == "local" for seg in segs)
+
+
+def test_voxelized_sparse_fit_falls_back_and_gates_discontinuous_surface():
+    xs = np.r_[np.arange(5.11, 14.11, .4), np.arange(14.11, 20.11, .4)]
+    ground = surface(xs, np.arange(-3., 3., .4), lambda x, y: np.where(x < 14.11, -1.9, -1.35))
+    raw = np.vstack(([.1, 0, -1.9], ground, [20.11, 0, -1.9]))
+    config = GroundConfig(x_edges=(0.1, 5.11, 14.11, 20.11), fit_voxel_size=.5)
+    segments, mask = segment_ground_piecewise(raw, config=config)
+    assert [s.source for s in segments] == ["global", "local", "previous"]
+    np.testing.assert_array_equal(mask, raw[:, 2] < -1.8)

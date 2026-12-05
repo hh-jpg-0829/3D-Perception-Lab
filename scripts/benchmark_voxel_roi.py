@@ -7,13 +7,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import platform
-import subprocess
 import sys
 from time import perf_counter_ns
 
 import numpy as np
 import yaml
 
+from perception_lab.run_artifacts import git_head
 from perception_lab.evaluation.ground_metrics import distribution
 from perception_lab.pointcloud import crop_roi, load_kitti_bin
 from perception_lab.pointcloud.processing import voxel_downsample, voxel_downsample_reference
@@ -115,7 +115,7 @@ def run(data_root, scope_file, config_file, output):
                 warmup="Each method once on first readable ROI, excluded; same frame also measured in main series.",
                 timing="Only the public centroid-only function call. No I/O, cropping, inverse labels or validation comparisons.",
                 order="Alternating first method by frame position in manifest.", complete=complete,
-                tested_source_sha256=hashes, git_head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=PROJECT,text=True).strip(),
+                tested_source_sha256=hashes, git_head=git_head(PROJECT),
                 numpy=np.__version__, cpu=platform.processor(), python=sys.version, command=[sys.executable,*sys.argv])
     with (output/"run_meta.json").open("x", encoding="utf-8") as stream:
         json.dump(meta,stream,ensure_ascii=False,indent=2,allow_nan=False)

@@ -1,0 +1,8 @@
+{
+  "scope": "Development diagnostic only, never run this trial on 01 or 00",
+  "reason": "The poorer 05 I4 Z trajectory decomposes into excess historical attitude projection despite smaller local translation errors. A shorter history could limit past pose bias entering the target, or reduce geometric support.",
+  "baseline": "v33 I4, 4 historical sweeps",
+  "single_change": {"submap.window": 2},
+  "windows": [["04", 0, 149], ["07", 327, 476]],
+  "predeclared_success": "Compared with the archived I4 for the identical window, strictly lower first-frame Z RMSE on both drives, no increase of first-frame ATE RMSE on either, all 149 links usable on both. Report all outcomes."
+}

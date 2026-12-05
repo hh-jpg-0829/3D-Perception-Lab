@@ -1,0 +1,16 @@
+{
+  "population": 3769,
+  "sample_count": 3769,
+  "conditions": ["clean", "cross_talk"],
+  "clean_methods": ["no_processing"],
+  "methods": ["no_processing", "sor", "ror", "range_fill"],
+  "seed_base": 20261201,
+  "sample_rule": "All 3769 authoritative val IDs in original order, including empty predictions and all 120 preliminary samples.",
+  "selection_basis": "Cross-talk is the named core research condition. Full-set treatment selection was registered before any V4 AP scores, without consulting detector outcomes.",
+  "reused_inputs": "Use only pinned V3.5 full-precision clean predictions and identical preliminary simulated predictions. Verify all frame/parameter/weight and input hashes.",
+  "timing": "Batched CPU preprocessing threads + single official GPU inference worker. Report as throughput study separately from the serial 120-frame latency protocol.",
+  "score_threshold": 0.1,
+  "operating_point": {"difficulty": "moderate", "score": 0.1, "iou_3d": {"Car": 0.7, "Pedestrian": 0.5, "Cyclist": 0.5}},
+  "far_camera_z_m": 40.0,
+  "sparse_clean_inbox_points_max": 10
+}

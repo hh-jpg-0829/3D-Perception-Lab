@@ -1,0 +1,19 @@
+{
+  "models": ["P0", "P3"],
+  "weights": [1, 2, 4],
+  "seeds": [20261127, 20261128, 20261129],
+  "train": ["04",0,159], "gap": ["04",160,189],
+  "development_scoring": {"validation": ["04",190,270], "diagnosis": ["07",327,476]},
+  "arms_to_train": [["P0",2],["P0",4]],
+  "source": {"P0": "four normalized XYZI channels, no augmentation", "P3": "six channels with observed signed plane distance and validity plus yaw augmentation"},
+  "probability_threshold": 0.5,
+  "checkpoint_rule": "Highest 04 validation expanded micro-IoU per seed and arm. Earliest tie. Retain every seed.",
+  "candidate_rule": {
+    "reference_model": "P3", "reference_weight": 1,
+    "max_expanded_fpr_ratio_each_drive": 1.25,
+    "objective": "Maximum arithmetic mean of the two development drives' expanded micro-IoU, each averaged over all three seeds, subject to each drive's mean FPR <= 1.25 times that drive's mean reference FPR (same truth negatives). This accepts at most one additional false ground declaration per four existing false declarations on each drive. The 25% tolerance is an engineering working budget; prior P3 results are known.",
+    "ties": "Lower equal-drive expanded FPR, then smaller weight, then P0",
+    "seed_rule": "Retain all trained seeds of the selected arm; use per-seed predictions, with no best-seed picking or ensembling."
+  },
+  "interactions": "For each seed and drive compute (P3_w-P3_1)-(P0_w-P0_1), for w=2,4. The P3 minus P0 effect includes both geometry input and yaw. At w=1 the existing P1 (yaw only),P2 (geometry only) provide separate contrasts. No response-based changes after protocol freeze."
+}

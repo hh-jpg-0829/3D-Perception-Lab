@@ -1,0 +1,25 @@
+{
+  "version": "v3.3-preregistered",
+  "windows_config": "configs/v33_data_scope.json",
+  "development": {"04": [0, 270], "07": [327, 476]},
+  "holdout": ["05", "08", "09"],
+  "bounds_m": [[-10, -12, -2.5], [35, 12, 2]],
+  "geometry_seed": 0,
+  "stability_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+  "perturbation_seeds": [20261129, 20261130],
+  "conditions": ["clean", "noise2cm", "noise5cm", "drop30", "drop50"],
+  "ground_scoring": {
+    "input": "Original full scan to authors' Patchwork++; ROI to project geometry and networks. Compute binary predictions without labels. Never carry features from a clean scan into a degraded condition.",
+    "roi": "Evaluate the perturbed observation inside the closed XYZ ROI. Apply returned source indices to original labels. Share identical observed rows across methods. Family severities are paired by RNG stream. Clean once.",
+    "labels": {"ignore": [0,1], "strict": [40,44,60], "expanded": [40,44,48,49,60,72]},
+    "metrics": ["precision", "recall", "micro_iou", "macro_iou", "terrain_recall", "sidewalk_recall", "false_positives", "failure_rate", "latency_mean_median_p95"],
+    "scenario_subsets": "Observed longitudinal near [-10,5), mid [5,20), far [20,35] m, each sequence reported individually.",
+    "averaging": "Pool counts within sequence, report macro over defined frame IoUs, then arithmetic mean of three sequence-level metrics. Average repeated perturbation seeds within condition; report their sample standard deviation, network training seed separately. Consecutive frames are not IID.",
+    "adaptive_history": "New Patchwork++ instance for every (sequence,condition,perturbation seed); process chronological scans with recommended adaptation on. Do not share state between windows or conditions.",
+    "failure": "Log exceptions and affected observations. Score a failed prediction as all non-ground for the primary loss accounting, flag it, and report coverage. Abort on invalid input files or protocol mismatch.",
+    "official_protocol": "Author evaluation on full scan for Patchwork++ separately, according to frozen author source. Do not compare full-scan paper metrics to ROI metrics."
+  },
+  "odometry_scoring": "Same frame keys and first-LiDAR frame. First-frame and rigid SE(3) aligned ATE, local translational/rotational RPE at 1,5,10, Z RMSE, roll/pitch errors, completeness and failures. Internal, not official KITTI benchmark.",
+  "design": "All exploratory diagnostics and selection use 04/07 only. Freeze methods/weights before reading any held-out score. Public data, not a challenge-server hidden test.",
+  "robustness": "Synthetic perturbations applied to real scans; retain clean originals. Two predeclared seeds per non-clean condition."
+}

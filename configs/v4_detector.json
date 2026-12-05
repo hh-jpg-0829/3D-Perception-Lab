@@ -1,0 +1,19 @@
+{
+  "split": "OpenPCDet KITTI Object val.txt pinned SHA-256, V3.5 checkpoint and native config",
+  "population": 3769,
+  "sample_count": 120,
+  "sample_rule": "zero-based positions floor(i * 3769 / 120), i=0..119, in author validation file order",
+  "smoke_count": 8,
+  "conditions": ["clean", "beam_missing", "outlier_injection", "cross_talk", "incomplete_echo"],
+  "methods": ["no_processing", "sor", "ror", "range_fill"],
+  "clean_methods": ["no_processing"],
+  "seed_base": 20261201,
+  "seed_rule": "seed_base + integer object frame ID",
+  "condition_and_treatment_parameters": "defaults captured by SHA256 of v4_pairs.py, v4_conditions.json and v4_recovery.py",
+  "score_threshold": 0.1,
+  "operating_point": {"difficulty": "moderate", "score": 0.1, "iou_3d": {"Car": 0.7, "Pedestrian": 0.5, "Cyclist": 0.5}},
+  "far_camera_z_m": 40.0,
+  "sparse_clean_inbox_points_max": 10,
+  "timing": "measured shared per-frame raw read/calibration/image header + per-treatment recovery + official FOV/preparation/H2D/network/NMS/export. Synthetic corruption generation, scoring, output serialization and GT reading are measured separately or excluded.",
+  "stopping": "8 smoke frames followed by the remaining 112 of the same prespecified subset; withhold AP for incomplete branches. Full 3769-frame corruption sweeps are outside this preliminary comparison."
+}

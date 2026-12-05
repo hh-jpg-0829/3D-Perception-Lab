@@ -1,0 +1,15 @@
+{
+  "development_protocol": "v33-pointnet-20261129-1",
+  "pilot_config": "configs/v3_pointnet_ground.json",
+  "seeds": [20261127, 20261128, 20261129],
+  "variants": ["P0", "P1", "P2", "P3"],
+  "yaw_degrees": 30.0,
+  "plane_rng_seed": 0,
+  "feature_plane": "v2.1 raw point three-segment GroundConfig defaults with no fit voxel",
+  "distance_unit": "m",
+  "model_inputs": {"P0": 4, "P1": 4, "P2": 6, "P3": 6},
+  "epoch_selection": "highest expanded micro IoU on 04/190:270, earliest tie per seed",
+  "candidate_selection": "P1/P2/P3 max mean expanded micro IoU, equal weights for 04 validation and 07 diagnosis and three seeds; tie in listed order. Keep all seeds. P0 always reported.",
+  "inference_threshold_logit": 0.0,
+  "diagnostic_bins": {"range_m": [10,20,30], "density_points_m2": [16,64,256], "height_m": [-2,-1.5,-1,0], "slope_deg": [3,8,15,30]}
+}

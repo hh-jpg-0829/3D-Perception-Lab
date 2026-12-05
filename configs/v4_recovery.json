@@ -1,0 +1,15 @@
+{
+  "sor_neighbors": 12,
+  "sor_stddev": 1.5,
+  "ror_radius_m": 0.5,
+  "ror_min_neighbors": 3,
+  "voxel_m": 0.2,
+  "rows": 64,
+  "columns": 1024,
+  "pitch_min_deg": -25.0,
+  "pitch_max_deg": 3.0,
+  "max_depth_m": 100.0,
+  "support_pixels": 2,
+  "depth_abs_m": 0.4,
+  "depth_rel": 0.05
+}

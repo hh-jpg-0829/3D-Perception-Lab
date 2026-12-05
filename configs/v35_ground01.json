@@ -1,0 +1,23 @@
+{
+  "sequence": "01",
+  "first": 0,
+  "last": 599,
+  "data": "F:/3D-Perception-Lab/data/v34_holdout/replication/sequences/01",
+  "archive": "F:/3D-Perception-Lab/outputs",
+  "network_weights": {"P0": 1, "P3_1x": 1, "P3_2x": 2, "P3_4x": 4},
+  "train_seeds": [20261127, 20261128, 20261129],
+  "timing_seed": 20261127,
+  "geometry": ["raw3", "patchworkpp"],
+  "logit_threshold": 0,
+  "roi_closed": [[-10,-12,-2.5],[35,12,2]],
+  "strict": [40,44,60],
+  "expanded": [40,44,48,49,60,72],
+  "ignored": [0,1],
+  "distance": "horizontal hypot(x,y) in meters, <10, [10,20), >=20. Also publish standard longitudinal near x<5, mid [5,20), far >=20",
+  "conditions": [["clean",0],["beam_missing",1205],["beam_missing",1206],["incomplete_echo",1205],["incomplete_echo",1206]],
+  "point_selection": "v34 light structured deletions. Use semantic IDs only inside incomplete-echo corruption to determine deletion candidates. Models see only retained XYZI. Map back to source ROI rows. Publish observed and clean-on-identical-survivors counts.",
+  "method": "P0 observed normalized XYZI; all P3 use the frozen v34 batched three-point + scatter eigensolve, signed distance and validity, threshold logit >= 0. No test-time augmentation. raw3 historical original input/seed 0. Patchwork++ official 1.4.1 KITTI default Parameters, height=1.73, verbose=False. Separate chronological state per condition and seed.",
+  "timing": "Wall-clock from reopening raw scan, selecting observation and ROI through synchronous CPU bool mask. Exclude generation of known simulated corruption, labels, scores, writing, weight load, and shape-only warmup. Each timed arm reopens and recomputes its inputs; other two training seeds are evaluated without timing and can reuse observed features within that arm. Host may run parallel jobs. Training seeds averaged equally; variation of model timings across methods or external jobs is not intrinsic algorithm speed.",
+  "score": "Independent evaluator. Pool TP/FP/FN per sequence and seed; macro is mean of mathematically defined frame IoUs, publish valid frame count. If truth denominator is zero leave undefined. Report per-run and per-condition seed means and sample SD separately; all 600 frame IDs. Record model failures separately and score all-negative, abort on invalid data, row/hash, freeze or layout mismatch.",
+  "decision": "Candidate P3 2x is fixed from 04/07; no 01 selections. Test whether its mean expanded FPR stays <= 1.25 times the mean 01 P3 1x FPR (frozen relative budget); disclose individual seeds."
+}

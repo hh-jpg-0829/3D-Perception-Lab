@@ -1,0 +1,17 @@
+{
+  "data_report_sha256": "0a5750ff6c1ba9a455268325b7c1e63e77ba234f04c7961f0e8cd22d3803a190",
+  "train_sequences": ["04", "05", "08", "09"],
+  "validation_sequences": ["07"],
+  "diagnosis_sequences": ["01"],
+  "history": [-3, -2, -1, 0],
+  "horizons": [1, 3, 5],
+  "seeds": [20261203, 20261204, 20261205],
+  "fixed_precision_target": 0.50,
+  "primary_contrast": "Compare each seed and horizon to the matched binary baseline. Report sample SD across seeds. Sequence 01 is diagnostic.",
+  "timing_windows": 64,
+  "warmup_windows": 8,
+  "recovery_sector_widths_deg": [15, 30, 60],
+  "recovery_sector_center_deg": 0,
+  "failure_selection": "At +5, rank windows by number of future newly moving cells missed by the occupancy output, ties by ascending anchor.",
+  "observable_metric": "Evaluate occupied versus free-evidence only on observed targets. Record predicted hits on unknown as unverified, not false positives."
+}

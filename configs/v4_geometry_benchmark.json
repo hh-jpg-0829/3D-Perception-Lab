@@ -1,0 +1,10 @@
+{
+  "dataset": "KITTI Odometry, 04/07 development scans",
+  "selection": "Six predeclared frames per window including historical failure case 07/000359. Descriptive development experiment.",
+  "frames": {"04": [0, 30, 60, 90, 120, 149], "07": [327, 350, 359, 400, 440, 476]},
+  "seed_base": 20261201,
+  "conditions": ["clean", "random_dropout", "sector_dropout", "beam_missing", "gaussian_noise", "outlier_injection", "cross_talk", "incomplete_echo"],
+  "methods": ["no_processing", "sor", "ror", "voxel_representative", "range_fill"],
+  "metric_tolerance_m": 0.2,
+  "bev_cell_m": 0.25
+}

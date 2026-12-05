@@ -7,7 +7,6 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import platform
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -19,6 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 import yaml
 
+from perception_lab.run_artifacts import git_head, publish_directory
 from perception_lab.fusion.projection import (
     perturb_calibration, pixel_displacements, project_lidar, read_odometry_calibration,
 )
@@ -272,7 +272,7 @@ def run(root, scope_path, config_path, pipeline_path, output):
                     frames.append(key | dict(status="processing_failed",error=str(error),load_ms=load_ms,
                                              total_ms=(perf_counter()-frame_start)*1000))
                     continue
-                staged.rename(output/"frames"/f"{seq}_{frame:06d}")
+                publish_directory(staged, output/"frames"/f"{seq}_{frame:06d}")
             rows.extend(frame_rows)
             frames.append(key | dict(status="ok",error="",load_ms=load_ms,**info,total_ms=(perf_counter()-frame_start)*1000))
             print(f"{seq}/{frame:06d}: {info['visible_nominal']}/{len(raw)} nominal visible",flush=True)
@@ -305,7 +305,7 @@ def run(root, scope_path, config_path, pipeline_path, output):
                 summaries="point_* pools individual point displacements; frame_* gives each defined frame equal weight",
                 first_class_colors="Stage 2 geometric labels, outside ROI=-3, ground=-2, noise=-1, cluster IDs >=0",
                 started_utc=started, finished_utc=datetime.now(timezone.utc).isoformat(),
-                git_head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=PROJECT,text=True).strip(),
+                git_head=git_head(PROJECT),
                 command=[sys.executable,*sys.argv], numpy=np.__version__, python=sys.version,
                 cpu=platform.processor(), source_sha256=fingerprints)
     with (output/"run_meta.json").open("x",encoding="utf-8") as f:

@@ -1,0 +1,14 @@
+{
+  "variant": "P3",
+  "seeds": [20261127, 20261128, 20261129],
+  "terrain_id": 72,
+  "terrain_weights": [1, 2, 4],
+  "other_row_weight": 1,
+  "sampling": "Within each original 04 training frame, weight is relative to one other remaining point. Legacy 1x row indices; shared random exponential clocks across arms without replacement when feasible. IDs 0/1 remain eligible and are excluded from BCE/metrics.",
+  "splits": {"train": ["04",0,159], "buffer": ["04",160,189], "validation": ["04",190,270], "diagnosis": ["07",327,476]},
+  "inherit": ["configs/v3_pointnet_ground.json", "configs/v33_pointnet.json"],
+  "best_epoch": "Highest 04 validation expanded micro-IoU per seed and arm; earliest tie. Evaluate the entire unweighted 04 validation and 07 diagnosis ROI at this checkpoint.",
+  "decision": "Report all weights, per seed and paired differences, without selecting a winner on 07 or promoting a new default. Compare terrain recall, FPR=FP/(FP+TN), FP counts and expanded micro-IoU; also report strict scores.",
+  "historical_p3_run": "v33_20261129_124751/network/paired_runs",
+  "excluded_sequences": ["05","08","09"]
+}

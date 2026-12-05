@@ -1,0 +1,25 @@
+{
+  "status": "proposal_only",
+  "development_sequences": ["04", "07"],
+  "previously_unblinded": ["05", "08", "09"],
+  "window_rule": "first 600 consecutive scans, inclusive, chosen before viewing predictions or labels",
+  "sequences": {
+    "01": {"scans": [0, 599], "role": "external_replication"},
+    "00": {"scans": [0, 599], "role": "sealed_final"}
+  },
+  "dataset_layout": {
+    "scan": "sequences/{sequence}/velodyne/{frame:06d}.bin",
+    "labels": "sequences/{sequence}/labels/{frame:06d}.label",
+    "calib": "sequences/{sequence}/calib.txt",
+    "poses": "poses/{sequence}.txt"
+  },
+  "network_budget_bytes": 3221225472,
+  "metrics": ["expanded_micro_iou", "strict_micro_iou", "expanded_macro_iou", "strict_macro_iou", "terrain_recall", "expanded_non_ground_fpr", "end_to_end_ms_p50_p95", "failures"],
+  "rules": [
+    "No scan or label payload acquisition under this proposal until user authorization.",
+    "Independent evaluator owns sealed labels. Freeze models, hashes, source, candidate weights, thresholds, all seeds, common row policy and latency configuration before scoring either sequence.",
+    "Evaluate frozen clean and preregistered structured conditions per drive and equally across drives. Report denominators, seed spread, failed frames and unavailable metrics.",
+    "Run both sequences once. Changing methods after seeing 01 requires a new frozen version and 01 becomes development. Opening 00 consumes the final holdout.",
+    "Qualify any external baseline according to the evidence about its training and tuning history."
+  ]
+}

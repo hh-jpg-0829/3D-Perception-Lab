@@ -22,6 +22,7 @@ from demo_bev_layers import (
 )
 from demo_bev_mapping import CELL_SIZE, DEFAULT_SCAN, PROJECT_DIR, add_source_option, save_figure, source_label
 from perception_lab.visualization import bev_density_grid, bev_height_grid, bev_intensity_grid
+from perception_lab.run_artifacts import publish_directory
 
 DEFAULT_OUTPUT = PROJECT_DIR / "outputs" / "bev_kitti_04"
 CSV_FIELDS = ("frame", "rows", "columns", "mapped_points", "occupied_cells",
@@ -104,7 +105,7 @@ def render_batch(kitti_dir: Path, output_dir: Path, source: str = "auto") -> int
                 _, rows, columns, mapped, occupied, peak, _, label = row
                 print(f"{label}: {rows}x{columns}, {mapped:,} mapped, "
                       f"{occupied:,} occupied, max {peak} points/cell")
-        staging.rename(output_dir)
+        publish_directory(staging, output_dir)
     return len(paths)
 
 

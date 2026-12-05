@@ -1,0 +1,21 @@
+{
+  "sequence": "04",
+  "allowed_frames": [1, 30],
+  "classes": ["Car", "Pedestrian", "Cyclist"],
+  "checkpoint_sha256": "4c83fc0fa02575b9b3e9dec676f698e7a70bb5a795e89f91df8a96b916fa19e2",
+  "spatial_gate_m": 1.0,
+  "dimension_cost_weight": 0.2,
+  "axial_yaw_cost_weight": 0.1,
+  "object_matching": "One-to-one maximum cardinality within the inclusive 3D centre gate, then minimum total geometric cost. Cost = centre/gate + dimension_weight * max_axis(abs(dim_a-dim_b)/max(dim_a,dim_b)) + axial_yaw_weight * abs(wrap(2*delta_yaw))/(pi). No class or confidence is used to match. Flag pairs with alternative feasible edges. Geometry-only ties do not identify individual objects.",
+  "acceptance": {
+    "centre_l2_m": 0.001,
+    "dimension_linf_m": 0.001,
+    "directed_yaw_abs_rad": 0.001,
+    "score_abs": 0.0001,
+    "rule": "Every requested frame succeeds, every prediction matches once, labels agree, every numeric limit is inclusive. Order-only changes are reported separately. All dimensions/centres use Velodyne metres and headed yaw uses the shortest arc modulo 2*pi."
+  },
+  "published_score_floor": 0.1,
+  "near_floor_abs": 0.01,
+  "display_score_threshold": 0.5,
+  "interpretation": "Engineering numerical parity on these inputs. Unmatched near-floor objects may be threshold-sensitive; post-NMS outputs alone do not identify the underlying cause."
+}

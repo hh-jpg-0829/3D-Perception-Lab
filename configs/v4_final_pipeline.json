@@ -1,0 +1,16 @@
+{
+  "geometry_protocol": "configs/v4_geometry_benchmark.json",
+  "recovery_config": "configs/v4_recovery.json",
+  "smoke_odometry_frames": {"07": [359]},
+  "synthetic_seed": 20261201,
+  "smoke_object_frames": 8,
+  "odometry_root": "F:/3D-Perception-Lab/data/kitti_odometry",
+  "object_training": "F:/3D-Perception-Lab/data/kitti_object_val_v35/training",
+  "checkpoint": "F:/3D-Perception-Lab/outputs/v34_round_20261129_b/pointpillars/official_model.download",
+  "clean_reference": "F:/3D-Perception-Lab/outputs/v35_20261129/object_infer/run",
+  "scoring_wheels": "F:/3D-Perception-Lab/outputs/v35_20261129/ap_environment/wheels",
+  "wsl_distribution": "PerceptionUbuntu2404",
+  "linux_python": "/opt/perception34/venv/bin/python",
+  "openpcdet": "/opt/perception34/OpenPCDet",
+  "cuda_home": "/opt/perception34/cuda-12.8"
+}

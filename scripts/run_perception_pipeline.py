@@ -9,7 +9,6 @@ from importlib.metadata import version
 import json
 from pathlib import Path
 import platform
-import subprocess
 import sys
 from time import perf_counter
 
@@ -18,6 +17,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 
+from perception_lab.run_artifacts import git_head
 from perception_lab.evaluation.ground_metrics import distribution
 from perception_lab.pointcloud import load_kitti_bin
 from perception_lab.pointcloud.processing import voxel_downsample_reference
@@ -210,7 +210,7 @@ def benchmark(root, scope_path, config_path, output):
                 order="sequential; each scan processed independently; no excluded warm-up frames",
                 numpy=np.__version__, scipy=version("scipy"), pyyaml=version("PyYAML"),
                 python=sys.version, cpu=platform.processor(), command=[sys.executable,*sys.argv],
-                git_head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=PROJECT,text=True).strip(),
+                git_head=git_head(PROJECT),
                 source_sha256=hashes)
     with (output/"run_meta.json").open("x",encoding="utf-8") as stream:
         json.dump(meta,stream,indent=2,ensure_ascii=False,allow_nan=False)

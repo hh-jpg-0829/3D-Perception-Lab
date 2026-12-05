@@ -1,0 +1,21 @@
+{
+  "protocol": "v3-pointnet-ground-pilot-1",
+  "splits": {
+    "train": {"04": [0, 159]},
+    "buffer": {"04": [160, 189]},
+    "validation": {"04": [190, 270]},
+    "test": {"07": [327, 476]}
+  },
+  "roi_min": [-10, -12, -2.5],
+  "roi_max": [35, 12, 2],
+  "ground_definition": "expanded",
+  "threshold": 0.5,
+  "seed": 20261127,
+  "sample_points": 4096,
+  "batch_size": 4,
+  "epochs": 10,
+  "lr": 0.003,
+  "final_lr": 0.0003,
+  "weight_decay": 0.0001,
+  "overfit": {"sample_points": 128, "sampling": "balanced_positive_negative_without_replacement", "steps": 400, "lr": 0.008, "min_iou": 0.95, "max_loss_ratio": 0.5}
+}

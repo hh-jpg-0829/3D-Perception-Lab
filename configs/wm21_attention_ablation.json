@@ -1,0 +1,10 @@
+{
+  "additional_variants": ["temporal_dyn025", "space2_dyn025", "space4_dyn025"],
+  "reason": "Hold dynamic logits, positive cost and auxiliary weight 0.25 fixed while measuring dynamic precision and recall across attention architectures.",
+  "base_width": 32,
+  "heads": 4,
+  "temporal_depth": {"temporal_dyn025":2, "space2_dyn025":2, "space4_dyn025":4},
+  "spatial_depth": {"temporal_dyn025":0, "space2_dyn025":2, "space4_dyn025":4},
+  "position": "learned depthwise 3x3 relative-offset convolution before spatial attention",
+  "six_layer_gate": "All three 07 validation mean overall IoUs must improve at four versus two layers for both the plain and auxiliary branches before expanding depth."
+}

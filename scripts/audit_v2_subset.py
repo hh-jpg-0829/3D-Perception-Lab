@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 from perception_lab.pointcloud.kitti import load_kitti_bin
+from perception_lab.run_artifacts import publish_directory
 
 
 DEFAULT_SCOPE = Path(__file__).resolve().parents[1] / "configs/v2_dataset_scope.json"
@@ -157,7 +158,7 @@ def audit(data_root, scope, output_dir):
         with (staged / "summary.json").open("x", encoding="utf-8") as stream:
             json.dump(summary, stream, indent=2, ensure_ascii=False)
             stream.write("\n")
-        staged.rename(output_dir)
+        publish_directory(staged, output_dir)
     return summary
 
 

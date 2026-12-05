@@ -1,0 +1,6 @@
+# Freeze before the two real windows. Sampling, CV and stopping tolerances come
+# from the independently archived Stage 4 configurations and are checked at load.
+normal_estimation:
+  k: 10
+  min_planarity: 0.20
+damping: 1.0e-6

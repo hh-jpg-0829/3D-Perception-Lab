@@ -1,0 +1,14 @@
+{
+  "smoke_seeds": [20261203],
+  "seeds": [20261203, 20261204, 20261205],
+  "models": ["cnn", "convgru", "transformer"],
+  "epochs": 12,
+  "batch_size": 16,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "positive_weight": 2.0,
+  "threshold_grid": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7],
+  "fusion_votes": 2,
+  "timing_samples": 128,
+  "timing_warmup": 16
+}

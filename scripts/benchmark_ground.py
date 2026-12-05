@@ -9,7 +9,6 @@ from itertools import combinations
 import json
 from pathlib import Path
 import platform
-import subprocess
 import sys
 from time import perf_counter
 
@@ -17,6 +16,7 @@ import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
+from perception_lab.run_artifacts import git_head
 from perception_lab.evaluation.ground_metrics import GROUND_IDS, IGNORE_IDS, distribution, ground_counts, ground_scores
 from perception_lab.pointcloud import crop_roi_mask, load_kitti_bin, load_semantickitti_label
 from perception_lab.pointcloud.ground import GroundConfig, segment_ground_piecewise, segment_ground_single
@@ -260,7 +260,7 @@ def benchmark(root, scope_path, config_path, output, selected):
                                    if r["sequence"] == "all" and r["split"] == "all_selected")==len(METHODS),
                 split_and_params=protocol, resolved_ground=asdict(config), first_frame_mask_iou=seed_summary,
                 processing="independent frames", fit_timing="model call only, wall-clock per frame",
-                git_head=subprocess.check_output(["git","rev-parse","HEAD"], cwd=PROJECT,text=True).strip(),
+                git_head=git_head(PROJECT),
                 command=[sys.executable, *sys.argv], numpy=np.__version__, python=sys.version,
                 cpu=platform.processor(), source_sha256=hashes, started_utc=start_time,
                 finished_utc=datetime.now(timezone.utc).isoformat())

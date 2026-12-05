@@ -1,0 +1,12 @@
+{
+  "sequence": "01",
+  "role": "development diagnosis",
+  "anchors": [3, 43, 83, 123, 163, 203, 243, 283, 323, 363, 403, 443, 483, 523, 563],
+  "widths_deg": [15, 30, 60],
+  "voxel_m": 0.25,
+  "distance_m": 0.30,
+  "models": ["cnn", "convgru", "transformer", "space2"],
+  "seeds": [20261203, 20261204, 20261205],
+  "prior": "A forecast gates the same unique past 3-D representatives as the historical fusion baseline. No height or unseen surface is hallucinated.",
+  "geometry": "Observed target returns withheld in a synthetic BEV sector, measured in the preceding anchor frame. They sample visible surfaces only."
+}

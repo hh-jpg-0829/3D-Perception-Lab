@@ -1,0 +1,9 @@
+{
+  "candidates_m": [null, 0.25, 0.30],
+  "x_edges": [-10.0, 5.0, 20.0, 35.0],
+  "max_development_micro_iou_loss": 0.01,
+  "selection": "Among voxel candidates within 0.01 absolute of baseline on BOTH strict and expanded development micro-IoU, take the lowest median development ground latency. If neither qualifies, take the smallest worst absolute IoU loss, breaking ties by latency. Such a candidate remains exploratory.",
+  "seeds": [0, 19],
+  "pipeline_budget_ms": 100.0,
+  "timing": "Sequential frame processing, rotate method order by frame index, one BLAS thread, every requested frame included, OS filesystem cache uncontrolled. End-to-end is scan open/load to completed AABB results."
+}

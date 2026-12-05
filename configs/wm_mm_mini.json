@@ -1,0 +1,215 @@
+{
+  "dataset": "v1.0-mini",
+  "scene_counts": {
+    "train": 6,
+    "val": 2,
+    "test": 2
+  },
+  "split": {
+    "train": [
+      "scene-0061",
+      "scene-0103",
+      "scene-0655",
+      "scene-0757",
+      "scene-0916",
+      "scene-1100"
+    ],
+    "val": [
+      "scene-0553",
+      "scene-1077"
+    ],
+    "test": [
+      "scene-0796",
+      "scene-1094"
+    ]
+  },
+  "split_status": "Frozen before fitting or scoring",
+  "groups": [
+    "M1",
+    "M4",
+    "M5",
+    "M7"
+  ],
+  "seeds": [
+    20261204,
+    20261205
+  ],
+  "epochs": 10,
+  "batch_size": 4,
+  "learning_rate": 0.001,
+  "history_offsets": [
+    -6,
+    -4,
+    -2,
+    0
+  ],
+  "target_offsets": [
+    2,
+    6,
+    10
+  ],
+  "grid": {
+    "x": [
+      0,
+      40
+    ],
+    "y": [
+      -20,
+      20
+    ],
+    "z": [
+      -2,
+      3
+    ],
+    "resolution_m": 0.25
+  },
+  "image_hw": [
+    224,
+    400
+  ],
+  "gpu_reserved_limit_gib": 9.5,
+  "recovery": {
+    "sector_width_deg": 30,
+    "dynamic_speed_mps": 0.5,
+    "radar_association_m": 1.5,
+    "history_voxel_m": 0.12,
+    "max_points": [
+      128,
+      512,
+      1024
+    ],
+    "case_budget": 512,
+    "posterior_occupancy_threshold": 0.5,
+    "uncertainty_thresholds": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "distance_thresholds_m": [
+      0.25,
+      0.3
+    ]
+  },
+  "metadata_sha256": {
+    "scene": "cc4dfeac83ac4f5d3e7fc899f90156891a21fa08bc0f8a1ac0e0a27cc1a0bfa6",
+    "sample": "3c47794e2e6c09af4be7907b83f50750351180008d059899f42a9d405ed68586",
+    "sample_data": "db18a189bd73648013d3e77ce6f5236d7c5997c0bdbf71166ddd8a6cb5c2c288",
+    "sample_annotation": "49703705e98ddea281ca321aae3b7352a8b6495840fe654cf0717c5b7b721080",
+    "calibrated_sensor": "13d35eeb08bfbc4d0c9eaede7824ff65efe16f8bf345aa7ba9fd75f9866a8d0f",
+    "ego_pose": "62817fd8b1633ed7925db46a29ec4c70f77116b866f248f0dc1bac4774459d70"
+  },
+  "scene_inventory": [
+    {
+      "scene": "scene-0061",
+      "log": "7e25a2c8ea1f41c5b0da1e69ecfa71a2",
+      "sweeps": 382,
+      "keyframes": 39,
+      "windows": 366,
+      "moving_vehicles": 115,
+      "moving_pedestrians": 892,
+      "moving_other": 0,
+      "unknown_speed": 15
+    },
+    {
+      "scene": "scene-0103",
+      "log": "53cf9c55dd8644bea67b9f009fc1ee38",
+      "sweeps": 389,
+      "keyframes": 40,
+      "windows": 373,
+      "moving_vehicles": 141,
+      "moving_pedestrians": 803,
+      "moving_other": 0,
+      "unknown_speed": 8
+    },
+    {
+      "scene": "scene-0553",
+      "log": "881dd2f8aaec49b681eb54be5bf3b3e2",
+      "sweeps": 398,
+      "keyframes": 41,
+      "windows": 382,
+      "moving_vehicles": 332,
+      "moving_pedestrians": 423,
+      "moving_other": 41,
+      "unknown_speed": 0
+    },
+    {
+      "scene": "scene-0655",
+      "log": "6f7fe59adf984e55a82571ab4f17e4e2",
+      "sweeps": 396,
+      "keyframes": 41,
+      "windows": 380,
+      "moving_vehicles": 108,
+      "moving_pedestrians": 99,
+      "moving_other": 0,
+      "unknown_speed": 0
+    },
+    {
+      "scene": "scene-0757",
+      "log": "3a43824b84534c98bda1d07548db5817",
+      "sweeps": 397,
+      "keyframes": 41,
+      "windows": 381,
+      "moving_vehicles": 249,
+      "moving_pedestrians": 45,
+      "moving_other": 0,
+      "unknown_speed": 0
+    },
+    {
+      "scene": "scene-0796",
+      "log": "8ff48ad1df8e4966a2151730c92b7f3c",
+      "sweeps": 392,
+      "keyframes": 40,
+      "windows": 376,
+      "moving_vehicles": 413,
+      "moving_pedestrians": 162,
+      "moving_other": 0,
+      "unknown_speed": 5
+    },
+    {
+      "scene": "scene-0916",
+      "log": "5bd40b613ac740cd9dbacdfbc3d68201",
+      "sweeps": 399,
+      "keyframes": 41,
+      "windows": 383,
+      "moving_vehicles": 46,
+      "moving_pedestrians": 118,
+      "moving_other": 0,
+      "unknown_speed": 0
+    },
+    {
+      "scene": "scene-1077",
+      "log": "8fefc430cbfa4c2191978c0df302eb98",
+      "sweeps": 400,
+      "keyframes": 41,
+      "windows": 384,
+      "moving_vehicles": 695,
+      "moving_pedestrians": 0,
+      "moving_other": 0,
+      "unknown_speed": 1
+    },
+    {
+      "scene": "scene-1094",
+      "log": "8fefc430cbfa4c2191978c0df302eb98",
+      "sweeps": 391,
+      "keyframes": 40,
+      "windows": 375,
+      "moving_vehicles": 224,
+      "moving_pedestrians": 959,
+      "moving_other": 0,
+      "unknown_speed": 1
+    },
+    {
+      "scene": "scene-1100",
+      "log": "8fefc430cbfa4c2191978c0df302eb98",
+      "sweeps": 391,
+      "keyframes": 40,
+      "windows": 375,
+      "moving_vehicles": 361,
+      "moving_pedestrians": 131,
+      "moving_other": 0,
+      "unknown_speed": 0
+    }
+  ]
+}

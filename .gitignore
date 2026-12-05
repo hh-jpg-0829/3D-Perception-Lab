@@ -1,6 +1,37 @@
-/.venv/
+# Local Python environments and caches
+.venv/
+.venv-*/
+.pytest_cache/
+.mplconfig/
 __pycache__/
 *.py[cod]
-/.pytest_cache/
-/outputs/
-/data/
+
+# Datasets, experiment runs and generated artifacts
+data/
+outputs/
+*.pth
+*.pt
+*.onnx
+*.engine
+*.plan
+*.tar.gz
+*.tgz
+*.zip
+*.bin
+*.pcd
+*.ply
+*.npy
+*.npz
+*.log
+*.mp4
+*.avi
+
+# Generated PDF copies of reports; the Markdown originals are tracked
+/reports/*.pdf
+
+# Local credentials and settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
