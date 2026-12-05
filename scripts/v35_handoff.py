@@ -25,9 +25,10 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     args=p.parse_args()
     args.out.mkdir(parents=True,exist_ok=False)
-    shared=("reports/PROJECT_PROGRESS.md","reports/daily/2026-11-29_daily_progress.md")
+    shared=("reports/archive/PROJECT_PROGRESS.md","reports/archive/daily/2026-11-29_daily_progress.md")
     paths={ROOT/n for n in shared}
-    for pattern in ("scripts/v35*","tests/test_v35*","configs/v35*","reports/progress/v35*","reports/audits/*v35*"):
+    for pattern in ("scripts/v35*","tests/test_v35*","configs/v35*",
+                    "reports/archive/progress/v35*","reports/archive/audits/*v35*"):
         paths.update(f for f in ROOT.glob(pattern) if f.is_file())
     manifest=[]
     with ZipFile(args.out/"source.zip","x",ZIP_DEFLATED) as archive, (args.out/"source.diff").open("x",encoding="utf8",newline="\n") as patch:

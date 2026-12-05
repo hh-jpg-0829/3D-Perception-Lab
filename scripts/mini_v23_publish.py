@@ -1,21 +1,18 @@
-"""Publish the verified mini rerun, leaving all numerical run archives immutable."""
+"""Export a verified mini rerun to a fresh local publication directory."""
 import csv
 import hashlib
 import json
 from pathlib import Path
-import re
 import shutil
-import subprocess
+from tempfile import mkdtemp
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = Path("reports/progress/nuscenes_mini_v23fix.md")
-PACKET = ROOT/"docs/resume_20261207"
+REPORT = "nuscenes_mini_v23fix.md"
 EVIDENCE = "wm_mm_mini_v23fix_evidence.json"
 FIGURES = {"mm_wm_alignment_check.png":"LiDAR 和前雷达对齐",
            "mm_wm_bev_compare.png":"固定窗口的预测、受损后验与参考",
            "mm_wm_3d_recovery_cases.png":"固定预算的三维补点案例"}
-TITLE = "nuScenes-mini 多模态世界模型（V2.3-Fix）"
 
 
 def load(path):
@@ -25,37 +22,6 @@ def load(path):
 def digest(path):
     with path.open("rb") as handle:
         return hashlib.file_digest(handle,"sha256").hexdigest()
-
-
-def section(text, title, end, body):
-    """Replace the single existing result section, preserving authored neighbours."""
-    old = "<!-- WM_MINI_RESULTS_BEGIN -->"
-    start = old if old in text else title
-    if text.count(start) != 1:
-        raise ValueError(f"No unique publication section: {title}")
-    pos = text.index(start)
-    stop = text.index(end,pos)
-    if start == old and text.count("<!-- WM_MINI_RESULTS_END -->",pos,stop) != 1:
-        raise ValueError("Incomplete legacy publication section")
-    return text[:pos]+title+"\n\n"+body.strip()+"\n"+text[stop:]
-
-
-def validate_readme(text):
-    links = re.findall(r"\]\(([^)\n]+)\)",text)
-    paths = []
-    for link in links:
-        if link.startswith(("https://","http://","#")):
-            continue
-        name = link.partition("#")[0]
-        target = (ROOT/name).resolve()
-        if Path(name).is_absolute() or not target.is_relative_to(ROOT) or not target.exists():
-            raise ValueError(f"README link does not resolve in repository: {link}")
-        paths.append(name)
-    if (ROOT/".git").exists():
-        check = subprocess.run(["git","check-ignore","-z","--stdin"], cwd=ROOT,
-                               input=b"\0".join(p.encode() for p in paths)+b"\0",capture_output=True)
-        if check.returncode not in (0,1) or check.stdout:
-            raise ValueError(f"Invalid or ignored README targets: {check.stdout!r} {check.stderr!r}")
 
 
 def publish_verified(run):
@@ -95,10 +61,7 @@ def publish_verified(run):
     pred = {k:forecast(k,10,"whole_echo") for k in ("M1","M4","M5","M7","persistence","all_occupied","all_empty")}
     dstatic,dnormal,dshuffle = (geo(m,"dynamic_boxes") for m in ("static","normal","shuffle"))
     raw,diverse = geo("M7_raw_rank"),geo("M7_diverse")
-    nums = f"静态 {dstatic:.2f}%、雷达速度补偿 {dnormal:.2f}%、速度置乱 {dshuffle:.2f}%"
     bound = f"动态参考点的 {fraction:.2f}% 来自 {dominant}。"
-    reporturl = REPORT.as_posix()
-    repo_report = ROOT/REPORT
     camera_folds = camera["summary"]
     forecast_rows = []
     for method in ("persistence","all_occupied","all_empty",*cfg["groups"],"M7_radar_zero","M7_camera_off"):
@@ -185,61 +148,12 @@ def publish_verified(run):
         "```powershell",r"& .\.venv-nuscenes-mini\Scripts\python.exe -B scripts\run_wm_mm_mini.py","```","",
         f"最终全仓：`{final_test}`。数据、运行缓存和权重在 F 盘，代码与公开展示图在 E 盘。"
         "当前状态为开发验证，用户验收另行记录。", "",
-        f"[数值复算、逐种子与风险覆盖]({run.as_posix()}/mini_v23_results.md) · "
-        f"[训练日志]({run.as_posix()}/train_eval.log) · [配置]({run.as_posix()}/config.json) · "
-        f"[原始三维逐帧结果]({run.as_posix()}/recovery/frames.csv) · [前置检查]({run.as_posix()}/pretraining_checks.json) · "
-        f"[最终测试]({testlog.as_posix()}) · [三维风险与覆盖]({run.as_posix()}/figures/mm_wm_risk_coverage.png) · "
-        "[旧轮逐帧计数及协议](nuscenes_mini_chatgpt_review_20261204.md)",""]
-    repo_report.write_text("\n".join(rep),encoding="utf8")
-
-    first = ("在 nuScenes-mini 10 场景原型上，将前视图像与雷达回波对齐至 20 Hz LiDAR 扫描；"
-             "13,263 份雷达文件与官方 devkit 逐文件核对。修复自车系射线监督后，四组模型各训两个种子，"
-             f"+0.5 s 全图障碍物回波 IoU 为延续 {pred['persistence']:.2f}%、三模态 M7 {pred['M7']:.2f}%。")
-    second = (f"在真实历史点上模拟 30° 缺损，以每帧最多 512 点、0.30 m 容差对照动态框三维 F：{nums}。"
-              f"{bound} 使用常规毫米波雷达的补偿平面速度，实验范围不含 4D 成像雷达。")
-    link = f"[V2.3-Fix 配对实测]({reporturl})"
-    figures = "\n\n".join(f"![{caption}](docs/figures/{name})" for name,caption in FIGURES.items())
-    blocks = [
-        (ROOT/"README.md","## "+TITLE,"\n**跨序列复验与部署核对",
-         f"{first}\n\n{second} 固定预算下，同一补偿池的原始排序 / 均匀选点全域 F 为 {raw:.2f}% / {diverse:.2f}%。{link}\n\n{figures}"),
-        (next(PACKET.glob("01_*.md")),"### "+TITLE,"\n**Robot-Perception-Lab",f"- {first}\n- {second}"),
-        (next(PACKET.glob("02_*.md")),"### "+TITLE,"\n旧 SOR 观察",
-         f"{first}\n\n{second}\n\n上述预测和补点各有独立评价支持。所有数值按方法使用本轮同一参考比较。"
-         f"[数值与来源哈希]({EVIDENCE}) · [完整表](../../{reporturl})"),
-        (next(PACKET.glob("03_*.md")),"### "+TITLE,"\n## RGB-D 与机械臂仿真",
-         f"**如何验证射线产生了可用的监督？** 在已知区域分别检查两类 IoU，同时计算两条常数和当前帧延续。"
-         f"训练、验证前 20 个锚帧的 free 分别为 {shares['train']:.2f}%、{shares['val']:.2f}%，"
-         "并用遮挡物后方保持未知的合成测试检查穿透。\n\n"
-         f"**如何判断速度与选点贡献？** 同一缺损和预算下比较速度原值、置零和置乱，动态框内三维 F：{nums}。"
-         f"对同一补偿池再比较 raw / diverse，全域 F 为 {raw:.2f}% / {diverse:.2f}%。{bound}"
-         "相机拔除和雷达置零干预使用冻结权重。传统毫米波雷达输出补偿平面速度，不能外推到 4D 成像雷达。")]
-    edits = {}
-    for path,title,end,body in blocks:
-        original=path.read_text(encoding="utf8")
-        if path.name=="README.md" and "\n**既有 KITTI 时序实测**" in original:
-            end="\n**既有 KITTI 时序实测**"
-        updated=section(original,title,end,body)
-        if path.name.startswith("01_"):
-            previous="用 KITTI 时序 BEV 建立未来回波和模拟扇区补点的因果评估。"
-            concise=(f"在 nuScenes-mini 10 场景上验证多模态时序预测；30° 模拟缺损、每帧最多 512 点时，"
-                     f"传统雷达速度补偿的动态框三维 F 为 {dnormal:.2f}%，速度置乱为 {dshuffle:.2f}%"
-                     f"（0.30 m，动态参考主要来自一个场景）。")
-            if previous in updated:
-                updated=updated.replace(previous,concise,1)
-            else:
-                signature=(r"在 nuScenes-mini 10 场景上验证多模态时序预测；30° 模拟缺损、每帧最多 512 点时，"
-                           r"传统雷达速度补偿的动态框三维 F 为 [0-9.]+%，速度置乱为 [0-9.]+%"
-                           r"（0.30 m，动态参考主要来自一个场景）。")
-                updated,n=re.subn(signature,lambda _:concise,updated)
-                if n != 1:
-                    raise ValueError("One-page resume section changed; review before updating")
-        if path.name=="README.md" and "**最近完成的时序实测**" in updated:
-            before,rest=updated.split("**最近完成的时序实测**",1)
-            kitti,mini=rest.split(title,1)
-            mini=mini.replace(end,"\n**既有 KITTI 时序实测**"+kitti.rstrip()+"\n"+end,1)
-            updated=before+title+mini
-        edits[path]=updated
-    validate_readme(edits[ROOT/"README.md"])
+        f"原始实验目录为 `{run.name}`。逐种子结果、原始 CSV、前置门控与测试日志保存在原运行目录。", "",
+        *[f"![{caption}](figures/{name})" for name,caption in FIGURES.items()], ""]
+    outputs = ROOT/"outputs"
+    outputs.mkdir(exist_ok=True)
+    publication = Path(mkdtemp(prefix="wm_mini_v23fix_publication_",dir=outputs))
+    (publication/"figures").mkdir()
     evidence = dict(run=str(run),version=cfg["experiment_version"],split=cfg["split"],seeds=cfg["seeds"],
                     test_log=final_test, train_val_free_percent=shares, plus_10_whole_echo_percent=pred,
                     recovery_dynamic_F_percent=dict(static=dstatic,normal=dnormal,shuffle=dshuffle),
@@ -248,7 +162,7 @@ def publish_verified(run):
                         p:digest(run/p) for p in ("config.json","observation_gate.json","camera_gate.json",
                                                  "verified_metrics.json","recovery/frames.csv","network_complete.json")})
     for name in FIGURES:
-        shutil.copy2(run/"figures"/name,ROOT/"docs/figures"/name)
-    (PACKET/EVIDENCE).write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
-    for path,updated in edits.items():
-        path.write_text(updated,encoding="utf8")
+        shutil.copy2(run/"figures"/name,publication/"figures"/name)
+    (publication/REPORT).write_text("\n".join(rep),encoding="utf8")
+    (publication/EVIDENCE).write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+    print(publication)

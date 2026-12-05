@@ -25,6 +25,6 @@
 & ./.venv/Scripts/python.exe -B -W error -m pytest -q -p no:cacheprovider tests/test_v4_research.py
 ```
 
-[离线测试源码](../tests/test_v4_research.py) · [实际测试日志](F:/3D-Perception-Lab/outputs/v4_20261201_173721/r1_upstream/pytest_research.log) · [R1 真实扫描与公开方法对照](../reports/progress/v4_public_recovery.md)
+[离线测试源码](../tests/test_v4_research.py) · 实际测试日志（本地归档 `outputs/v4_20261201_173721/r1_upstream/pytest_research.log`） · [R1 真实扫描与公开方法对照](../reports/archive/progress/v4_public_recovery.md)
 
-12 月 1 日收口版新增角邻域量程可信度原型、身份输出和完整运行入口。单帧拒判、误报、召回及复现命令见[研究接口实测报告](../reports/progress/v4_research_interfaces.md)。
+12 月 1 日收口版新增角邻域量程可信度原型、身份输出和完整运行入口。单帧拒判、误报、召回及复现命令见[研究接口实测报告](../reports/archive/progress/v4_research_interfaces.md)。

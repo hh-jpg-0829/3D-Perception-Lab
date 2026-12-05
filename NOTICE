@@ -1,0 +1,38 @@
+3D-Perception-Lab
+Copyright (c) 2026 hh-jpg-0829
+
+The root MIT license covers this project's original software and documentation.
+The following third-party materials retain their respective licenses. Dataset
+derived visualizations retain the applicable dataset attribution and terms.
+
+OpenPCDet is maintained by the OpenPCDet contributors under Apache-2.0. The
+CenterPoint and PointPillars inference experiments use the OpenPCDet
+implementations and checkpoints. Obtain those artifacts from their upstream
+release and follow the license and dataset terms applicable to each.
+https://github.com/open-mmlab/OpenPCDet/blob/master/LICENSE
+
+CenterPoint is by Tianwei Yin, Xingyi Zhou, and Philipp Krähenbühl. The upstream
+CenterPoint software is MIT-licensed. PointPillars is by Alex H. Lang, Sourabh
+Vora, Holger Caesar, Lubing Zhou, Jiong Yang, and Oscar Beijbom. The reference
+PointPillars reproduction in nutonomy/second.pytorch is MIT-licensed.
+https://github.com/tianweiy/CenterPoint/blob/master/LICENSE
+https://github.com/nutonomy/second.pytorch/blob/master/LICENSE
+
+The nuScenes dataset is provided by Motional (formerly nuTonomy) under
+CC BY-NC-SA 4.0 and its dataset terms. The separate nuScenes devkit is
+Apache-2.0. The nuScenes figures here visualize public dataset observations,
+annotations, and this project's experimental results.
+https://www.nuscenes.org/terms-of-use
+https://github.com/nutonomy/nuscenes-devkit
+
+The KITTI Vision Benchmark is by Andreas Geiger, Philip Lenz, Christoph
+Stiller, and Raquel Urtasun, from KIT and Toyota Technological Institute at
+Chicago. Its datasets are CC BY-NC-SA 3.0. SemanticKITTI is by Jens Behley
+and collaborators and distributes its KITTI-based labels under CC BY-NC-SA.
+https://www.cvlibs.net/datasets/kitti/
+https://semantic-kitti.org/dataset
+
+IP-Basic is Copyright (c) 2018 Jason Ku and is MIT-licensed. The included
+depth completion implementation retains its upstream notice and license at
+src/perception_lab/robustness/_vendor/ip_basic/LICENSE.
+https://github.com/kujason/ip_basic/blob/master/LICENSE

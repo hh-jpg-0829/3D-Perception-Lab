@@ -29,6 +29,9 @@ outputs/
 # Generated PDF copies of reports; the Markdown originals are tracked
 /reports/*.pdf
 
+# Local career and interview notes
+/docs/resume_20261207/
+
 # Local credentials and settings
 .env
 .env.*

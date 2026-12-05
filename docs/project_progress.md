@@ -1,19 +1,19 @@
 # 3D-Perception-Lab 进度总结
 
-项目目前可以从真实 LiDAR 文件一路算到 ROI、体素、BEV 和主平面。可以打开首帧剖面，读出拟合平面的位置，再从原始点重算内点数。[本轮项目审查](../reports/2026-11-22_项目审查.md) · [真实剖面与残差图](../outputs/plane_fit_04/plane_residuals.png)
+项目目前可以从真实 LiDAR 文件一路算到 ROI、体素、BEV 和主平面。可以打开首帧剖面，读出拟合平面的位置，再从原始点重算内点数。[本轮项目审查](../reports/archive/2026-11-22_项目审查.md) · 真实剖面与残差图（本地归档 `outputs/plane_fit_04/plane_residuals.png`）
 
-面向学习的阶段摘要见下文。逐 Step 状态和验收比例在[项目总进度](../reports/PROJECT_PROGRESS.md)中持续更新。
+面向学习的阶段摘要见下文。逐 Step 状态和验收比例在[项目总进度](../reports/archive/PROJECT_PROGRESS.md)中持续更新。
 
 ## 1. 到底做了什么
 
 | 阶段 | 实际完成的功能 | 验收证据 | 状态 |
 |---|---|---|---|
 | 1. 三维坐标与刚体变换 | 右手系的 X/Y/Z 旋转矩阵、点旋转和平移、组合变换及其逆变换 | 16 项测试，合成点演示能恢复输入坐标。算法在 [transforms.py](../src/perception_lab/geometry/transforms.py) | 已验收并提交 `9668692` |
-| 1.4 齐次变换补齐 | 用一个 4×4 矩阵表达、应用和组合刚体变换 | 新增 20 项测试，三帧最大正逆往返误差 7.105e−15 m。[手算和实测报告](../reports/progress/01_04_齐次刚体变换.md) | 已验证，待验收 |
+| 1.4 齐次变换补齐 | 用一个 4×4 矩阵表达、应用和组合刚体变换 | 新增 20 项测试，三帧最大正逆往返误差 7.105e−15 m。[手算和实测报告](../reports/archive/progress/01_04_齐次刚体变换.md) | 已验证，待验收 |
 | 2. KITTI 点云读取 | 把小端 `float32` 的 Velodyne `.bin` 读成 `(N, 4)`。检查空数据、非法长度和非有限值，统计 XYZ 与强度范围 | 14 项测试，分别用模拟数据与真实 KITTI 单帧保存了图。算法在 [kitti.py](../src/perception_lab/pointcloud/kitti.py) | 已验收并提交 `16881ef` |
-| 3. ROI 和 Voxel | 用 XYZ 闭区间筛点，再用 `floor(XYZ / 边长)` 分组。每个体素输出一个 XYZ 质心和平均强度 | 22 项模拟点测试，三帧真实数据的点数和质心与独立实现核对一致。算法在 [processing.py](../src/perception_lab/pointcloud/processing.py) | 已验收，[归档报告](../reports/progress/03_03_真实数据对比与验收.md) |
-| 4. BEV | 将 XY 映射到网格，聚合最高 Z、平均强度和点数，输出可跨帧对照的四联图 | 复审后 57 项 BEV 测试，三帧真实数据与独立参考一致。[批量对比与验收](../reports/progress/04_05_KITTI04批量BEV.md) | 4.1–4.5 已验证，待统一验收 |
-| 5.1 主平面拟合 | 三点采样、全帧距离评分、支持点精化、单位法向量与偏移 | 20 项专项；三帧的支持点数与原始字节独立复算吻合。[拟合实验](../reports/progress/05_01_RANSAC平面拟合.md) | 已验证，待验收 |
+| 3. ROI 和 Voxel | 用 XYZ 闭区间筛点，再用 `floor(XYZ / 边长)` 分组。每个体素输出一个 XYZ 质心和平均强度 | 22 项模拟点测试，三帧真实数据的点数和质心与独立实现核对一致。算法在 [processing.py](../src/perception_lab/pointcloud/processing.py) | 已验收，[归档报告](../reports/archive/progress/03_03_真实数据对比与验收.md) |
+| 4. BEV | 将 XY 映射到网格，聚合最高 Z、平均强度和点数，输出可跨帧对照的四联图 | 复审后 57 项 BEV 测试，三帧真实数据与独立参考一致。[批量对比与验收](../reports/archive/progress/04_05_KITTI04批量BEV.md) | 4.1–4.5 已验证，待统一验收 |
+| 5.1 主平面拟合 | 三点采样、全帧距离评分、支持点精化、单位法向量与偏移 | 20 项专项；三帧的支持点数与原始字节独立复算吻合。[拟合实验](../reports/archive/progress/05_01_RANSAC平面拟合.md) | 已验证，待验收 |
 
 2026-11-22 重新运行全量测试，结果是 **157 项通过、0 项失败**。其中几何 36、KITTI 读取 14、ROI/Voxel 30、BEV 57、RANSAC 20。使用项目内的 `.venv` 与 CPU。
 
@@ -28,7 +28,7 @@
 | 对 ROI 用 `0.5 m` 体素降采样 | 3,134 | 每个有点的体素输出一行，点数较裁剪后再减少 95.66% |
 | 直接在 ROI 原始点上拟合平面 | 58,420 | 共有 80.83% 的 ROI 点距离拟合平面在 0.10 m 内，内点距离 RMSE 为 5.39 cm |
 
-先看[真实点云处理前后对比图](../outputs/point_cloud_processing_000000.png)。左图是整帧和 ROI 投影，右上是裁剪后的局部，右下是同一范围内的体素质心。也可以打开[模拟点云图](../outputs/point_cloud_simulated.png)，对照规则平面在俯视图和三维视图里的样子。
+先看真实点云处理前后对比图（本地归档 `outputs/point_cloud_processing_000000.png`）。左图是整帧和 ROI 投影，右上是裁剪后的局部，右下是同一范围内的体素质心。也可以打开模拟点云图（本地归档 `outputs/point_cloud_simulated.png`），对照规则平面在俯视图和三维视图里的样子。
 
 ## 3. 现在处于什么进度
 

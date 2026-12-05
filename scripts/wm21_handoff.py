@@ -24,11 +24,11 @@ def main(run,v1,out):
     paths=set()
     for mask in ("scripts/wm21*.py","scripts/wm_freeze.py","scripts/wm_train.py","scripts/wm_evaluate.py",
                  "scripts/wm_prepare.py","scripts/wm_v2_distribution.py","configs/wm21*.json",
-                 "src/perception_lab/world_model/*.*","tests/test_wm*.py","reports/audits/lidar_wm_v21*.py",
-                 "reports/audits/wm21*.py","reports/audits/*wm*v21*.md","reports/audits/*wm21*.md",
-                 "reports/progress/lidar_wm_v2_1*/**/*.md","reports/progress/lidar_wm_v2_1_final_report.md",
-                 "reports/progress/lidar_wm_v21*.md","docs/lidar_wm_v2_1_resume.md","reports/daily/2026-12-04_daily_progress.md",
-                 "reports/PROJECT_PROGRESS.md","configs/lidar_wm*.json","scripts/wm_v2_distribution.py",
+                 "src/perception_lab/world_model/*.*","tests/test_wm*.py","reports/archive/audits/lidar_wm_v21*.py",
+                 "reports/archive/audits/wm21*.py","reports/archive/audits/*wm*v21*.md","reports/archive/audits/*wm21*.md",
+                 "reports/archive/progress/lidar_wm_v2_1*/**/*.md","reports/archive/progress/lidar_wm_v2_1_final_report.md",
+                 "reports/archive/progress/lidar_wm_v21*.md","reports/archive/daily/2026-12-04_daily_progress.md",
+                 "reports/archive/PROJECT_PROGRESS.md","configs/lidar_wm*.json","scripts/wm_v2_distribution.py",
                  "src/perception_lab/__init__.py","src/perception_lab/geometry/*.py",
                  "src/perception_lab/evaluation/__init__.py","src/perception_lab/fusion/__init__.py"):
         paths.update(p for p in ROOT.glob(mask) if p.is_file())
@@ -72,8 +72,8 @@ def main(run,v1,out):
     with ZipFile(out/"chat_review.zip","x",compression=ZIP_DEFLATED,compresslevel=6) as z:
         z.writestr("README.md", """# LiDAR-WM-Lite V2.1 审核入口
 
-先读 `handoff/source/reports/progress/lidar_wm_v2_1_final_report.md`，全部量化表在
-`handoff/source/reports/progress/lidar_wm_v2_1/metrics.md`。用 `tables/per_seed.csv` 和
+先读 `handoff/source/reports/archive/progress/lidar_wm_v2_1_final_report.md`，全部量化表在
+`handoff/source/reports/archive/progress/lidar_wm_v2_1/metrics.md`。用 `tables/per_seed.csv` 和
 `tables/three_seed.csv` 检查各方法、三个种子与各预测步长。训练轨迹在 `fit/verified/`。
 请分别评价动态误报、三态两种分母、深度消融、遮挡与扇区补点的取舍，并标注证据范围。
 

@@ -42,4 +42,4 @@ $env:MPLCONFIGDIR = Join-Path (Resolve-Path -LiteralPath .\.venv).Path 'mplconfi
 - 原有点云读取和几何测试全数通过。KITTI `04/000000.bin` 用 `(-10, -12, -2.5)` 与 `(35, 12, 2)` 米闭区间裁剪并用 `0.5 m` 体素降采样，点数依次为 `124,231 → 72,273 → 3,134`。
 - 图保存为 `outputs/point_cloud_processing_000000.png`。左边展示整帧 XY 俯视范围与 ROI 投影，右边裁剪和降采样面板共用相同的 XY 范围、点大小与强度色标。Z 条件参与计算，图底部明确给出 Z 边界。
 
-验收复核扩展到本地三帧。各帧数值比对、CPU 耗时、追踪分配峰值和输出图见[第三阶段验收报告](../reports/progress/03_03_真实数据对比与验收.md)。
+验收复核扩展到本地三帧。各帧数值比对、CPU 耗时、追踪分配峰值和输出图见[第三阶段验收报告](../reports/archive/progress/03_03_真实数据对比与验收.md)。

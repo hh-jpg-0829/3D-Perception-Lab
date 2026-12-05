@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import mkdtemp
 from time import perf_counter
 
 from mini_archive import prepare
@@ -219,31 +220,29 @@ def publish(run, cfg, *, replay=False):
     for name in FIGURES:
         with Image.open(figs/name) as im:
             im.verify()
-    packet = REPO/"docs/resume_20261207"
-    filenames = [REPO/"README.md", *(next(packet.glob(n+"_*")) for n in ("01","02","03"))]
     evidence = (f"nuScenes v1.0-mini 十场景原型，按完整场景 6/2/2 划分，采用含平面速度的传统毫米波雷达。"
                 f"两个留出场景约 +0.5 s 的全图实测回波栅格 IoU，当前帧延续 {100*echo['persistence']:.2f}%，"
                 f"M1 {100*echo['M1']:.2f}%、M7 {100*echo['M7']:.2f}%（学习模型取两种子均值）。"
                 f"全图按回波命中计分，空闲与未观测格均记作无回波。"
                 f"前向 30° 模拟缺损、固定最多 {cfg['recovery']['case_budget']} 点，0.30 m 三维 F 为静态传播 "
                 f"{100*fs:.2f}%、M7 {100*fm:.2f}%。")
-    ref=f"实验编号 `{run.name}`。逐种子指标、原始 CSV 路径及内容指纹见[本轮实验证据](wm_mm_mini_evidence.json)。"
-    imgs="\n\n".join(f"![{name[:-4]}](docs/figures/{name})" for name in FIGURES)
-    bodies=[evidence+"\n\n"+imgs,evidence,evidence+"\n\n"+ref,
-            evidence+" 两个测试场景按场景特征预选，连续扫相关，场景级推断和新域泛化仍待验证。"]
-    updates=[marked(p.read_text(encoding="utf8"),body) for p,body in zip(filenames,bodies)]
-    (REPO/"docs/figures").mkdir(parents=True,exist_ok=True)
+    outputs = REPO/"outputs"
+    outputs.mkdir(exist_ok=True)
+    publication = Path(mkdtemp(prefix="wm_mini_publication_",dir=outputs))
+    (publication/"figures").mkdir()
     for name in FIGURES:
-        shutil.copy2(figs/name, REPO/"docs/figures"/name)
-    write_json(packet/"wm_mm_mini_evidence.json", {
+        shutil.copy2(figs/name,publication/"figures"/name)
+    images = "\n\n".join(f"![{name[:-4]}](figures/{name})" for name in FIGURES)
+    (publication/"README.md").write_text(
+        f"# nuScenes-mini 实验\n\n{evidence}\n\n{images}\n",encoding="utf8")
+    write_json(publication/"wm_mm_mini_evidence.json", {
         "run":str(run), "dataset":cfg["dataset"], "split":cfg["split"], "seeds":cfg["seeds"],
         "score_source":{str(p.resolve()):digest(p) for p in
                         (run/"paired_bev.csv",run/"recovery/summary.csv",run/"recovery/frames.csv")},
         "m1_future_iou":m1,"m7_future_iou":m7,"m1_m7_future_iou_domain":"known_occ",
         "future_whole_echo_iou":echo,"static_f":fs,"m7_f":fm,
         "future_offset_sweeps":10,"recovery_budget":cfg["recovery"]["case_budget"],"tolerance_m":.30})
-    for path, new in zip(filenames, updates):
-        path.write_text(new,encoding="utf8")
+    print(publication)
     if not replay:
         write_json(run/"publication_receipt.json", {"scene_split":cfg["split"],
                    "figures":{n:digest(figs/n) for n in FIGURES},"evidence":evidence})
@@ -259,7 +258,7 @@ def main():
     parser.add_argument("--kernel",type=Path,help="Existing compiled wm21_trace kernel")
     parser.add_argument("--prepare-only",action="store_true")
     parser.add_argument("--republish",type=Path,metavar="COMPLETED_RUN",
-                        help="Refresh project documents from the existing read-only experiment")
+                        help="Export verified reports and figures from an existing read-only experiment")
     args=parser.parse_args()
     if args.republish is not None:
         run = args.republish.resolve()
