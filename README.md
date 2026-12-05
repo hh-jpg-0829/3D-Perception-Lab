@@ -32,6 +32,8 @@ python -m venv .venv
 
 V5 使用 nuScenes v1.0-trainval、冻结的 CenterPoint 权重和 OpenPCDet CUDA 环境。TensorRT 基准另需 NVIDIA GPU 和对应的 TensorRT 运行时。KITTI 复现使用相应的 Odometry／Object 数据、SemanticKITTI 标签及各实验指定的权重。模型版本、数据划分、校验值和评分命令见报告。[nuScenes 复现](reports/v5_nuscenes_fullval_radar_benchmark.md#复核和复现) · [KITTI 复现](reports/v4_final_completion_report.md) · [数值门限](configs/v5_tensorrt_numeric_limits.json) · [软件许可](LICENSE) · [数据及第三方归属](NOTICE)
 
+V5 的 Linux 实测版本清单包含 GPU 驱动、CUDA Toolkit、PyTorch、OpenPCDet 源码提交、spconv、nuScenes devkit 和 TensorRT。[V5 GPU 环境清单](reports/logs/environment_v5.txt)
+
 ## 历史原型与阶段报告
 
 [历史报告、日报与复核索引](reports/archive/README.md)

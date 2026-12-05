@@ -1,0 +1,42 @@
+3D-Perception-Lab V5
+实测日期（北京时间）2026-12-05
+覆盖 nuScenes Full Val 冻结 CenterPoint 配对评测及 TensorRT 混合部署。
+
+[主机与编译]
+Platform                     Linux x86_64
+GPU                          NVIDIA GeForce RTX 5090, 32607 MiB
+CUDA compute capability      12.0 (sm_120)
+NVIDIA driver                595.71.05
+Python                       3.12.3
+CUDA Toolkit / nvcc          12.8.93
+GCC                          11.4.0
+
+[检测与评分]
+torch                        2.8.0+cu128 (torch.version.cuda = 12.8)
+torch-scatter                2.1.2+pt28cu128
+spconv-cu126                 2.3.8
+OpenPCDet                    2cb28fd7614331094f5f93f991535f5c3ca34e1a
+nuscenes-devkit              1.2.0
+nuScenes detection config    detection_cvpr_2019
+
+OpenPCDet 使用上述源码提交，并在相同 Python、PyTorch 和 CUDA
+环境中编译自有 CUDA 扩展。torch-scatter 使用 PyTorch 2.8 / cu128
+对应的预编译 wheel。spconv 的 cu126 wheel 在这套 cu128 PyTorch
+环境中单独通过了 CUDA 稀疏卷积检查。
+
+[ONNX 导出与 TensorRT 部署]
+onnx                         1.18.0
+ONNX opset                   17
+tensorrt (CUDA 12 family)    10.13.3.9
+
+TensorRT 与 ONNX 装入隔离依赖层。TensorRT 执行稠密 BEV 主干及检测头，
+动态柱编码、解码和 NMS 仍由 PyTorch / OpenPCDet 执行。
+
+[复现入口]
+全量五组配对检测使用 CUBLAS_WORKSPACE_CONFIG=:4096:8，启用 PyTorch
+确定性算法，启用 cuDNN deterministic，关闭 cuDNN benchmark。
+TensorRT 的 PyTorch FP32 对照另关闭 TF32。
+模型配置、权重 SHA-256 和命令见 reports/v5_nuscenes_fullval_radar_benchmark.md。
+
+此文件记录实测版本。GPU wheel 与编译扩展按上述平台选取。
+根目录 requirements.txt 用于本地 CPU 验证。
