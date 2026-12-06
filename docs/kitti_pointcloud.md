@@ -39,7 +39,7 @@ $env:MPLCONFIGDIR = Join-Path (Resolve-Path -LiteralPath .\.venv).Path 'mplconfi
 
 ## 真实样本来源
 
-KITTI Odometry 官网提供登录后的 Velodyne 下载入口，标注整包约 80 GB。AWS 开放数据登记给出了公共 `avg-kitti` 存储桶。本项目通过 HTTP Range 从公开归档提取了序列 `04` 的前三帧。点云载荷范围见下表，HTTP `206`、`Content-Range`、成员长度和 ZIP 目录中的 CRC32 均已校验。[KITTI Odometry 官网](https://www.cvlibs.net/datasets/kitti/eval_odometry.php) · [AWS 公开数据登记](https://registry.opendata.aws/kitti/) · [公开 S3 归档](https://s3.eu-central-1.amazonaws.com/avg-kitti/data_odometry_velodyne.zip)
+KITTI Odometry 官网提供登录后的 Velodyne 下载入口，标注整包约 80 GB。AWS 开放数据登记给出了公共 `avg-kitti` 存储桶。本项目通过 HTTP Range 从公开归档提取了序列 `04` 的前三帧。点云载荷范围见下表，HTTP `206`、`Content-Range`、成员长度和 ZIP 目录中的 CRC32 均已校验。 [KITTI Odometry 官网](https://www.cvlibs.net/datasets/kitti/eval_odometry.php) · [AWS 公开数据登记](https://registry.opendata.aws/kitti/) · [公开 S3 归档](https://s3.eu-central-1.amazonaws.com/avg-kitti/data_odometry_velodyne.zip)
 
 | 帧 | S3 归档字节区间（含端点） | 字节数 | CRC32 | 点数 |
 |---|---|---:|---|---:|

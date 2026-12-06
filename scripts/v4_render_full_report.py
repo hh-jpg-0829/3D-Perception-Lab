@@ -69,7 +69,7 @@ def main():
     add("## 原始文件与重跑")
     for label,path in [("新增三条件逐帧原始预测和来源记录","detection_coverage/frames"),("串扰逐帧预测、行映射与冻结配置","r2/full_run"),("补充三条件逐帧 TP/FP/FN","coverage_scores/frame_counts.csv"),("串扰及 Clean 逐帧 TP/FP/FN","r2/full_scores/frame_counts.csv"),("补充三条件官方计数收据","coverage_scores/receipt.json"),("整批结果范围与图的选例规则","coverage_tables/receipt.json")]:
         add(link(label,path))
-    add("在 E 盘仓库根目录运行 `./scripts/v4_replay_all_detection.ps1 -OutputDirectory <新目录>` 可顺序重放。需已有本机 WSL2、冻结的 OpenPCDet 环境、官方权重和完整 Object 验证成员。[分步复现与环境](../../docs/v4_interview_demo.md)")
+    add("在仓库根目录运行 `./scripts/v4_replay_all_detection.ps1 -OutputDirectory <新目录>` 可顺序重放。需已有本机 WSL2、冻结的 OpenPCDet 环境、官方权重和完整 Object 验证成员。分步复现与环境见仓库内 docs/v4_reproduction_demo.md。")
     audit=root/"independent_review/float64_clip_recheck.json"
     if audit.is_file():
         differences=[r for r in json.loads(audit.read_bytes()) if r["absolute_discrepancy"]>1e-6]

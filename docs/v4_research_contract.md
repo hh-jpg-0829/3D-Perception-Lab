@@ -4,7 +4,7 @@
 
 ### 一帧如何通过两个接口
 
-`run_research_recovery(observed, geometry=…, local_recovery=…, history=…)` 先调用几何一致性估计器，再将检查通过的输出交给局部恢复器。二者读取相同的当前观测和过去观测。一个估计器可以独立替换，便于未来单独检验可信度判断或结构恢复。预测接口的输入字段只包含观测值及过去估计位姿。[实现与类型声明](../src/perception_lab/robustness/v4_research.py)
+`run_research_recovery(observed, geometry=…, local_recovery=…, history=…)` 先调用几何一致性估计器，再将检查通过的输出交给局部恢复器。二者读取相同的当前观测和过去观测。一个估计器可以独立替换，便于未来单独检验可信度判断或结构恢复。预测接口的输入字段只包含观测值及过去估计位姿。 [实现与类型声明](../src/perception_lab/robustness/v4_research.py)
 
 | 位置 | 交给调用者的数据 |
 |---|---|
@@ -25,6 +25,6 @@
 & ./.venv/Scripts/python.exe -B -W error -m pytest -q -p no:cacheprovider tests/test_v4_research.py
 ```
 
-[离线测试源码](../tests/test_v4_research.py) · 实际测试日志（本地归档 `outputs/v4_20261201_173721/r1_upstream/pytest_research.log`） · [R1 真实扫描与公开方法对照](../reports/archive/progress/v4_public_recovery.md)
+[离线测试源码](../tests/test_v4_research.py) · 实际测试日志（实验输出 `$OUTPUT_ROOT/v4_20261201_173721/r1_upstream/pytest_research.log`）
 
-12 月 1 日收口版新增角邻域量程可信度原型、身份输出和完整运行入口。单帧拒判、误报、召回及复现命令见[研究接口实测报告](../reports/archive/progress/v4_research_interfaces.md)。
+原型使用角邻域量程估计可信度，并跟踪保留点和生成点的来源。单帧拒判和误检的实测说明见 [V4 技术报告](../reports/v4_final_completion_report.md)。
