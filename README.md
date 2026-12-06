@@ -6,7 +6,7 @@
 
 | 核心成果 | 真实数据结果 |
 |---|---|
-| **nuScenes · 雷达补点** | 冻结 CenterPoint 评测 **150 场景、6,019 帧**。模拟前向 30° 盲区的动态 AP 从静态补偿的 **5.9% 提高到 14.9%（+9.0 pp）**，比同点数速度置乱高 **2.1 pp**。|
+| **nuScenes · 雷达补点** | 冻结 CenterPoint 评测 **150 场景、6,019 帧**。模拟前向 30° 盲区的动态 AP 从静态补偿的 **5.9% 提高到 14.9%（+9.0 pp）**，比同点数速度置乱高 **2.1 pp**。[合成运动与门控测试](tests/test_v5_paired_inputs.py) |
 | **RTX 5090 · TensorRT FP16** | 稠密 BEV 主干和检测头 P50 **9.3 → 1.0 ms（9.0×）**，端到端 P50 **56 → 45 ms**。固定 **520 帧**子集 mAP 下降 **0.015 pp**。 |
 | **KITTI / SemanticKITTI · 感知与定位** | 在留出三序列上，几何增强 PointNet 扩展地面 IoU **0.83 → 0.88**，Huber 局部子图 ICP 的首帧对齐 ATE **1.3 → 0.66 m**。旋转框 IoU 修复在 **3,769 帧**冻结预测上复核。 |
 
@@ -20,7 +20,7 @@ pp 表示百分点。Clean 的官方评测为 50.0% mAP、60.7% NDS。门控雷�
 
 ## 本地 CPU 单元测试（无需数据集）
 
-在仓库根目录使用 Python 3.11 和 PowerShell。核心测试使用合成输入。PyTorch 与 nuScenes devkit 已安装时，额外验证检测头包装和官方评分入口。
+在仓库根目录使用 Python 3.11 和 PowerShell。V5 雷达门控、速度传播及扇区评分使用合成输入，CPU 环境即可运行。PyTorch 相关的检测头测试在未安装 PyTorch 时跳过。
 
 ```powershell
 python -m venv .venv
@@ -32,7 +32,7 @@ python -m venv .venv
 
 V5 使用 nuScenes v1.0-trainval、冻结的 CenterPoint 权重和 OpenPCDet CUDA 环境。TensorRT 基准另需 NVIDIA GPU 和对应的 TensorRT 运行时。KITTI 复现使用相应的 Odometry／Object 数据、SemanticKITTI 标签及各实验指定的权重。模型版本、数据划分、校验值和评分命令见报告。 [nuScenes 复现](reports/v5_nuscenes_fullval_radar_benchmark.md#复核和复现) · [KITTI 复现](reports/v4_final_completion_report.md) · [数值门限](configs/v5_tensorrt_numeric_limits.json) · [软件许可](LICENSE) · [数据及第三方归属](NOTICE)
 
-V5 的 Linux 实测版本清单包含 GPU 驱动、CUDA Toolkit、PyTorch、OpenPCDet 源码提交、spconv、nuScenes devkit 和 TensorRT。 [V5 GPU 环境清单](reports/logs/environment_v5.txt)
+V5 的 Linux 实测版本清单包含 GPU 驱动、CUDA Toolkit、PyTorch、OpenPCDet 源码提交、spconv、nuScenes devkit 和 TensorRT。 [V5 GPU 环境清单](reports/logs/environment_v5.txt) · [实验复核方法](reports/review_methods.md)
 
 ## 前期原型与方法说明
 

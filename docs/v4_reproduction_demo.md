@@ -21,7 +21,7 @@ $run = Join-Path $env:OUTPUT_ROOT ('v4_kitti_' + (Get-Date -Format yyyyMMdd_HHmm
 & ./.venv/Scripts/python.exe -B scripts/run_v4_full_pipeline.py --profile kitti-smoke --config $env:V4_RUN_CONFIG --output $run
 ```
 
-`kitti-smoke` 用于检查真实输入与检测链路。使用同样的配置和新的输出目录，将 profile 换成 `kitti-full` 可执行完整验证。已有结果可从评分表和逐帧证据核对。
+`kitti-smoke` 用于检查真实输入与检测链路。使用同样的配置和新的输出目录，将 profile 换成 `kitti-full` 可执行完整验证。已有结果可从评分表和逐帧证据核对。[复核方法](../reports/review_methods.md)
 
 ## 异常定位
 

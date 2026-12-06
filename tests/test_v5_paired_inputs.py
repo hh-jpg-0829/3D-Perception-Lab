@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from scripts import v5_paired_inputs as v5
+from scripts import v5_score_sector as sector
 
 
 def pose(x=0., angle=0.):
@@ -149,3 +150,33 @@ def test_warped_donor_leaving_sector_stays_in_all_paired_arms():
     assert v5.front_sector(res.inputs[v5.STATIC][-1:])[0]
     assert not v5.front_sector(res.inputs[v5.GATED][-1:])[0]
     assert res.audit["donor_counts_by_scan"]["5"]["gated"] == 1
+
+
+def test_velocity_gate_recovers_synthetic_dynamic_target_in_production_sector_score():
+    """Known 8 m/s motion with a 0.25 s LiDAR donor and a nearby ground return."""
+    scans = lidar(count=6, locations=[(8., 0., 1.), (8., 0., .1)])
+    measurement = radar("r", scans[-1].timestamp_us, points=[(8., 0., 8., 0., 0)])
+    result = v5.build_paired_inputs(scans, [measurement], reader_tokens=slots(scans), seed=7)
+
+    donor_start = len(result.inputs["Dropout"])
+    static, gated = (result.inputs[arm][donor_start:] for arm in (v5.STATIC, v5.GATED))
+    np.testing.assert_array_equal(static[:, :2], [[8., 0.], [8., 0.]])
+    np.testing.assert_array_equal(gated[:, :2], [[10., 0.], [8., 0.]])
+    np.testing.assert_array_equal(static[:, 2:], gated[:, 2:])
+
+    # Use each compensated donor as a deterministic center proxy, then call
+    # the real V5 matching and AP functions with identical confidence and GT.
+    gt = [dict(x=10., y=0., idx=0, motion="dynamic")]
+
+    def ap_by_distance(points):
+        x, y = points[0, :2]
+        detection = [dict(x=x, y=y, idx=0, score=.9)]
+        scores = []
+        for distance in sector.DISTANCES:
+            matches = sector.match_frame(gt, detection, distance)
+            matches[0]["input_index"] = 0
+            scores.append(sector.class_metrics(matches, 1, "dynamic")["ap"])
+        return scores
+
+    assert ap_by_distance(static) == pytest.approx([0., 0., 0., 1.])
+    assert ap_by_distance(gated) == pytest.approx([1., 1., 1., 1.])
