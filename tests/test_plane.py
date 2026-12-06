@@ -136,7 +136,7 @@ def test_equal_support_selects_orthogonal_least_squares_even_when_mae_is_worse()
 
 
 def test_local_optimization_accepts_three_improvements_and_stops_at_the_limit():
-    # 四角对称，SVD 平面始终水平，高度等于本轮内点的平均 Z。
+    # 四角对称，SVD 平面始终水平，高度等于该组内点的平均 Z。
     corners = [(-2, -2), (-2, 2), (2, -2), (2, 2)]
     layers = [(0.00, 1), (0.09, 3), (0.16, 2), (0.19, 2), (0.21, 3), (0.25, 4)]
     xyz = np.array([[x, y, z] for z, repeat in layers for _ in range(repeat) for x, y in corners])

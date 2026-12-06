@@ -1,4 +1,4 @@
-"""Freeze a review manifest, source snapshots, text diff and compact offline reading packet."""
+"""Archive source snapshots, an experiment manifest and a baseline diff."""
 import argparse
 import csv
 import difflib
@@ -70,17 +70,13 @@ def main(run,v1,out):
         w.writerow(("path","bytes","sha256"))
         w.writerows(inventory)
     with ZipFile(out/"chat_review.zip","x",compression=ZIP_DEFLATED,compresslevel=6) as z:
-        z.writestr("README.md", """# LiDAR-WM-Lite V2.1 审核入口
+        z.writestr("README.md", """# LiDAR-WM-Lite V2.1 实验记录
 
-先读 `handoff/source/reports/archive/progress/lidar_wm_v2_1_final_report.md`，全部量化表在
-`handoff/source/reports/archive/progress/lidar_wm_v2_1/metrics.md`。用 `tables/per_seed.csv` 和
-`tables/three_seed.csv` 检查各方法、三个种子与各预测步长。训练轨迹在 `fit/verified/`。
-请分别评价动态误报、三态两种分母、深度消融、遮挡与扇区补点的取舍，并标注证据范围。
-
-`review/final/` 包含全量掩码复算及抽样前向核对的收据；`review/geometry/` 是
-从原始扫描独立检查候选点、距离与身份的结果。便携包省略了大体积预测包、原始扫描和权重。
-从原件重新验算时依照复现手册，在本机 F 盘运行。`handoff/sha256.csv` 是本地全量清单。
-01 是开发诊断序列。独立数值核对、外部评审和用户验收各自记录。
+`tables/per_seed.csv` 和 `tables/three_seed.csv` 记录各方法、三个种子和各预测步长。
+`fit/verified/` 保存训练轨迹，`review/final/` 保存掩码复算和抽样前向对照。
+`review/geometry/` 记录从原始扫描复算的候选点、距离和点来源。
+原始扫描、大体积预测与权重须从对应实验目录获取，完整文件哈希见 `handoff/sha256.csv`。
+KITTI 01 用于开发诊断。
 """)
         for name,_,_ in inventory:
             p=run/name

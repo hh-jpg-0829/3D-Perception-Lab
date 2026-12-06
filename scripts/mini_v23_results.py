@@ -501,7 +501,7 @@ def render_report(e):
     for row in e["cases"]:
         lines.append(f"- {row['scene']}/{row['anchor']}，{row['selection_rule']}，"
                      f"变化 {row['delta_f_pp']:+.2f} 个百分点，选择 {row['selected']} 点，参考 {row['reference_points']} 点。")
-    lines.extend(["","## 成本与审核入口","",
+    lines.extend(["","## 运行成本与实验边界","",
                   f"GPU 为 {cost['device']}。正式缓存构建耗时 {cost['cache_build_seconds']:.1f} 秒，"
                   f"8 次训练含每轮验证累计 {cost['training_validation_seconds']:.1f} 秒。"
                   f"训练峰值分配/保留显存 {cost['peak_allocated_gib']:.2f}/{cost['peak_reserved_gib']:.2f} GiB。"
@@ -524,7 +524,7 @@ def render_report(e):
                   "", "复核命令从仓库根目录执行，RUN 为本报告所在目录。", "",
                   '`python -B scripts/mini_v23_results.py --run "RUN"`', "",
                   "mini 仅含 10 个场景。场景内相邻扫描高度相关，动态几何分母需结合场景逐项解释。"
-                  "本轮使用传统汽车毫米波雷达。该报告记录开发方逐帧复算，独立审核与用户验收另行记录。",""])
+                  "实验使用传统汽车毫米波雷达，补点评分由逐帧结果复算。",""])
     if overlap:
         lines.extend(["划分按不同场景冻结。以下跨划分场景共享采集日志，路线泛化仍待验证。","",
                       *["- "+names for names in overlap],""])

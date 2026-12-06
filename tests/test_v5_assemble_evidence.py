@@ -163,7 +163,7 @@ def test_package_rejects_apparent_completed_scope_without_evidence(tmp_path, mon
         evidence.main([*args,"--output",str(tmp_path/"bad.tar.gz")])
 
 
-def test_finalizing_local_handoff_requires_report_tests_figures_and_full_deployment():
+def test_finalizing_local_archive_requires_report_tests_figures_and_full_deployment():
     p=evidence.Package()
     state=dict(phase="full", full={"frames":6019}, deployment=dict.fromkeys(evidence.DEPLOY,"completed"),
                figures=dict.fromkeys(evidence.FIGURES,"rendered"),independent_review="pending",user_acceptance="pending")

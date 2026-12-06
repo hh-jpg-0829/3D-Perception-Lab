@@ -160,7 +160,7 @@ def object_val(evaluator,args):
         raise ValueError("Need the exact frozen OpenPCDet validation split")
     if ids != args.det_ids.read_text().splitlines():
         raise ValueError("Missing, extra or reordered predictions")
-    # Only accept a local, trusted detector export identified by its completed handoff SHA.
+    # Only accept a local, trusted detector export identified by its recorded SHA-256.
     if sha(args.detections) != args.det_sha256:
         raise ValueError("Prediction pickle hash mismatch")
     with args.detections.open("rb") as f:

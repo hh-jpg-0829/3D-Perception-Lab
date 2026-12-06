@@ -1,8 +1,4 @@
-"""Plot the measured P3 runtimes and approximation effects on the development windows.
-
-Figure preparation used the scientific-visualization workflow from Scientific
-Agent Skills (Kassis et al., 2026), https://doi.org/10.48550/arXiv.2609.00065.
-"""
+"""Plot measured P3 runtimes and approximation effects on the development windows."""
 import argparse
 import csv
 from pathlib import Path

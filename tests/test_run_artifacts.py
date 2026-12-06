@@ -15,7 +15,7 @@ def test_export_has_no_head_even_in_parent_repository(tmp_path):
 
 def test_unversioned_source_inventory_obeys_project_ignores(tmp_path):
     if shutil.which("git") is None:
-        pytest.skip("source handoff requires the Git executable")
+        pytest.skip("source snapshot requires the Git executable")
     (tmp_path/".gitignore").write_text("data/\n*.bin\n", encoding="utf8")
     (tmp_path/"script.py").write_text("pass\n", encoding="utf8")
     (tmp_path/"frame.bin").write_bytes(b"example")

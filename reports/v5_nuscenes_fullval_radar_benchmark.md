@@ -4,7 +4,7 @@
 
 ## 数据与模型
 
-nuScenes `v1.0-trainval` 官方验证划分包含 150 个场景、6,019 个关键帧。每个关键帧取当前和最多九个历史 LiDAR 扫。缺少历史的场景开头按官方 OpenPCDet 读取器填充。服务器从现有共享归档中选择性提取 LiDAR、前雷达及评测元数据。本轮使用 OpenPCDet 的动态 Pillar 0.20 m、十扫 CenterPoint，同一源码版本和同一权重贯穿实验。 [模型与官方参考值](https://github.com/open-mmlab/OpenPCDet#nuscenes-3d-object-detection-baselines)
+nuScenes `v1.0-trainval` 官方验证划分包含 150 个场景、6,019 个关键帧。每个关键帧取当前和最多九个历史 LiDAR 扫。缺少历史的场景开头按官方 OpenPCDet 读取器填充。服务器从现有共享归档中选择性提取 LiDAR、前雷达及评测元数据。实验使用 OpenPCDet 的动态 Pillar 0.20 m、十扫 CenterPoint，同一源码版本和同一权重贯穿实验。 [模型与官方参考值](https://github.com/open-mmlab/OpenPCDet#nuscenes-3d-object-detection-baselines)
 
 数据清单记录 96,899 个唯一的传感器文件，其中 LiDAR 关键帧文件 6,019 个、历史扫文件 52,047 个，前雷达关键帧文件 5,795 个、历史扫文件 33,038 个。归档清单和落盘复查的缺失数均为 0。另有 13 张元数据表和 4 份地图。不同传感器采样时间和频率不同，同一历史扫可以服务于多个检测窗口。原始数据核对使用 `receipts_v1/summary.json` 和同目录逐文件 SHA-256 清单。
 

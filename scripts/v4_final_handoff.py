@@ -1,4 +1,4 @@
-"""Package the final V4 source tree and its exact changes since the prior V4 handoff."""
+"""Package the final V4 source tree and its exact changes since the previous V4 snapshot."""
 import argparse
 import csv
 import hashlib
@@ -123,7 +123,7 @@ def main():
                   source_files=len(hashes), changes=len(changes), source_zip_sha256=digest(target / "source.zip"),
                   diff_sha256=digest(target / "source.diff"), patch_dry_run=True, evidence_files=len(evidence),
                   evidence_bytes=sum(r["bytes"] for r in evidence), evidence_csv_sha256=digest(target / "evidence.csv"),
-                  prior_artifacts="integrity/verified_sha256.csv", excluded="handoff itself, test temp directories and bytecode",
+                  prior_artifacts="integrity/verified_sha256.csv", excluded="the snapshot directory itself, test temp directories and bytecode",
                   user_acceptance="PENDING")
     (target / "receipt.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     print(json.dumps(result))

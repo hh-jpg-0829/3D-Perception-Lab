@@ -56,8 +56,8 @@ def fmt(v, *, percent=False, signed=False):
     return format(d,"+.3f" if signed else ".3f")
 
 
-def resume_number(value, signed=False):
-    """Two significant digits for resume measurements; retain exact integer sample counts."""
+def summary_number(value, signed=False):
+    """Use two significant digits in the summary and retain exact integer sample counts."""
     d=number(value)
     if d==0:
         return "0"
@@ -114,7 +114,7 @@ def stage0(p):
                    [[k,fmt(aps[k],percent=True),gate["boxes_by_class"].get(k,0)] for k in sorted(aps)])
         out+=["AP 使用官方类别范围与中心距离阈值。过滤前预测框数用于核对输出规模；逐类别 GT 数未随基线评分摘要归档。",""]
         bullet=(f"复现冻结 CenterPoint 下游检测，在 nuScenes val 的 {gate['samples']:,} 帧上实测 "
-                f"mAP 约 {resume_number(100*number(vals['mAP']))}%、NDS 约 {resume_number(100*number(vals['NDS']))}%。")
+                f"mAP 约 {summary_number(100*number(vals['mAP']))}%、NDS 约 {summary_number(100*number(vals['NDS']))}%。")
     else:
         out+=["当前证据包未提供已完成的全量 Clean 官方评分。",""]
     line2=(f"建立确定性推理流程，两次独立运行各 {rep['common_frames']} 帧，预测 JSON 逐字节"
@@ -208,10 +208,10 @@ def arm_section(p,scope):
     out+=[f"同时严格高于 Static 和 Shuffle 的场景为 {wins}/{valid}，全部场景为 {scenes}。这些是场景计数。",""]
     a,b,c=(number(rows[key]["dynamic_mean_ap"]) for key in (ARMS[3],ARMS[2],ARMS[4]))
     scope_label=f"{scenes} 场景{'试点' if scope=='pilot' else '全量验证'}"
-    resume=f"自研雷达门控补点，在 {scope_label}中与静态补偿及速度置乱配对评估。动态 AP 差值缺少有效分母。"
+    resume=f"雷达速度门控补点，在 {scope_label}中与静态补偿及速度置乱配对评估。动态 AP 差值缺少有效分母。"
     if all(x is not None for x in (a,b,c)):
-        resume=(f"自研雷达门控补点，在 {scope_label}中，前向 30° 动态 AP 相对静态补偿、速度置乱分别变化 "
-                f"{resume_number(100*(a-b),True)}、{resume_number(100*(a-c),True)} 个百分点。")
+        resume=(f"雷达速度门控补点，在 {scope_label}中，前向 30° 动态 AP 相对静态补偿、速度置乱分别变化 "
+                f"{summary_number(100*(a-b),True)}、{summary_number(100*(a-c),True)} 个百分点。")
     return out,resume
 
 
@@ -295,9 +295,7 @@ def cases_section(p):
 def render(archive):
     package,identity=evidence.verify(archive)
     p=Package(package.files)
-    status=p.get("package_status.json")
-    doc=["# V5 真实实验汇总","",f"证据包 `{archive.name}`，SHA-256 `{identity['sha256']}`。"
-         f"包阶段 `{status['phase']}`，独立审核 `{status['independent_review']}`，用户验收 `{status['user_acceptance']}`。",""]
+    doc=["# V5 真实实验汇总","",f"证据包 `{archive.name}`，SHA-256 `{identity['sha256']}`。",""]
     data,bullets=stage0(p)
     doc+=data
     for scope in ("pilot","full"):
@@ -308,7 +306,7 @@ def render(archive):
                 bullets[1]=resume
         else:
             doc+=[f"**{'30 场景试点' if scope=='pilot' else '150 场景配对全量'}** · 本包尚无完成的评分。",""]
-    doc+=deployment(p)+cases_section(p)+["## 两条简历表述","",*("- "+item for item in bullets),""]
+    doc+=deployment(p)+cases_section(p)+["## 核心结论摘要","",*("- "+item for item in bullets),""]
     return "\n".join(doc)
 
 

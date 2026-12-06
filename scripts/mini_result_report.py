@@ -162,8 +162,8 @@ def summarize(run):
         "", "model_and_d2h 含模型计算及输出回传，cache_to_prediction 还含缓存读取和输入传输。"
         "两种计时都按批耗时除以批内样本数；原始传感器特征构建耗时单独记录。", "",
         table(["方法", "种子", "计时范围", "锚点", "批大小", "均值 ms", "中位 ms", "P95 ms"], speed_rows),
-        "", "## 审核入口", "", "两个留出场景中的相邻扫描高度相关。速度是传统雷达的补偿平面速度。"
-        "跨场景泛化、真实传感器缺损下的补点收益和因果机制仍需额外验证。独立审核与用户验收另行记录。", ""])
+        "", "## 实验边界", "", "两个留出场景中的相邻扫描高度相关。速度是传统雷达的补偿平面速度。"
+        "跨场景泛化、真实传感器缺损下的补点收益和因果机制仍需额外验证。", ""])
     for name in ("config.json", "network_protocol.json", "network_complete.json", "train_eval.log", "smoke.log",
                  "metrics/paired_bev.csv", "metrics/seed_summary.csv", "mini_network_cache/preprocess_timing.csv",
                  "recovery/frames.csv", "recovery/summary.csv", "recovery/lineage.csv", "recovery/times.csv"):

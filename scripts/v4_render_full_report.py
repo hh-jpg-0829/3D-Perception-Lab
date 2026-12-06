@@ -36,7 +36,7 @@ def main():
     add("2026-12-01。本报告使用相同 3,769 个原始扫描、点云读序、标定、真实三维框、官方权重、FOV 与检测门限。七种模拟退化全部进入了 R0；R2 在其中四种代表性退化上做完整检测对照。单个原始扫描在每个分支只计一次。")
     add("## 哪些结果是事前登记的")
     add("120 帧初评按官方验证清单等距取样。完整串扰对照在查看初评 AP 前锁定。看到初评结果后，实测的并行吞吐表明可以把余下三个既有条件整体扩展至全量。本报告纳入这三种条件的全部四个既有方法，权重、参数和种子规则保持冻结。此次补充属于同一公开验证集上的描述性评价。补充收据继承的 sample_rule、stopping 两个字段描述历史 120 帧试验；其全量范围由 selection、execution、3,769 个明确 ID 和输出身份记录界定。")
-    add(f"全量共有 **{evidence['branches']} 个分支、{3769*evidence['branches']:,} 份帧–分支输出**。Clean 的全部 3,769 份浮点预测来自 V3.5；本轮在 120 帧上重新运行 Clean 并逐字段吻合。每个退化处理分支复用 120 份初评预测并新算 3,649 帧，运行失败数为 {own['failed']+primary['failed']}。评分包括三类、两种框几何、三种难度，共 {evidence['ap_rows']} 个 AP。"+" · ".join([link("初评协议","r2/run/freeze.json"),link("串扰登记","r2/full_freeze/receipt.json"),link("其余条件登记","detection_coverage/freeze.json")]))
+    add(f"全量共有 **{evidence['branches']} 个分支、{3769*evidence['branches']:,} 份帧–分支输出**。Clean 的全部 3,769 份浮点预测来自 V3.5；额外复跑的 120 帧 Clean 预测与基准逐字段吻合。每个退化处理分支复用 120 份初评预测并新算 3,649 帧，运行失败数为 {own['failed']+primary['failed']}。评分包括三类、两种框几何、三种难度，共 {evidence['ap_rows']} 个 AP。"+" · ".join([link("初评协议","r2/run/freeze.json"),link("串扰登记","r2/full_freeze/receipt.json"),link("其余条件登记","detection_coverage/freeze.json")]))
     add("## Moderate 三维框 AP_R40")
     add("单位为百分数。最后三列是与同一退化原样输入相比的百分点变化，评价使用同一批验证样本及原生 KITTI 评分。")
     table=["| 观测 | 处理 | 汽车 | 行人 | 骑行者 | Δ汽车 | Δ行人 | Δ骑行者 |","|---|---|---:|---:|---:|---:|---:|---:|"]
