@@ -144,7 +144,7 @@ def analyze(v1,v2,v21,archive,out):
             occ=hit.any(2)
             if not np.array_equal(occ,hist[i,-1]) or not np.array_equal(seen.all(2)&~occ,hf[i]):
                 raise ValueError("Unreproduced current observations")
-            shadow_layers=np.asarray(mat@hit.ravel().astype(bool)).reshape(*grid.shape,3)
+            shadow_layers=np.asarray(mat @ hit.ravel().astype(bool)).reshape(*grid.shape,3)
             unknown=~(occ|hf[i])
             shadow=shadow_layers.all(2)&unknown
             for lo,hi in ((0,10),(10,20),(20,30),(30,100)):

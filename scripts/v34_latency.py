@@ -101,8 +101,8 @@ def summarize(records):
 def main():
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--outputs", type=Path, default=Path("F:/3D-Perception-Lab/outputs"))
-    parser.add_argument("--data", type=Path, default=Path("F:/3D-Perception-Lab/data/kitti_odometry/sequences"))
+    parser.add_argument("--outputs", type=Path, default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "outputs")
+    parser.add_argument("--data", type=Path, default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_odometry/sequences")
     parser.add_argument("--seed", type=int, default=20261127)
     parser.add_argument("--limit", type=int, help="debug only, first N per sequence")
     args = parser.parse_args()

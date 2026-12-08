@@ -213,7 +213,7 @@ def prepare(config_path, archive, output, workers):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, required=True, help="Existing F:/3D-Perception-Lab archive root.")
+    parser.add_argument("--archive", type=Path, required=True, help="Root of the existing data and experiment archive.")
     parser.add_argument("--config", type=Path, default=REPO / "configs/lidar_wm_data.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=6)

@@ -172,7 +172,10 @@ class Package:
                         info.size = len(data)
                         tar.addfile(info,io.BytesIO(data))
             measured = verify(tmp)[1]
-            os.link(tmp, out)  # same directory, atomic, fails if another writer has published
+            if os.name == "nt":
+                os.rename(tmp, out)  # Same-directory exclusive publication on Windows.
+            else:
+                os.link(tmp, out)
             return measured
         finally:
             tmp.unlink(missing_ok=True)

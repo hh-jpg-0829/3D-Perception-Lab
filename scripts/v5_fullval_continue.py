@@ -1,6 +1,6 @@
 """Continue canonical frozen Clean predictions with 5,919 new full-val forwards.
 
-Run on E87 with the original frozen detector, official dataset and materialization
+Run with the original frozen detector, official dataset and materialization
 receipts. The first 100 rows are carried forward, not re-inferred. Strict
 repeatability is evaluated independently by v5_fullval_clean.py.
 """
@@ -24,7 +24,7 @@ frozen = full.frozen
 MODE = "reused_canonical_frozen_prefix"
 STRICT_SOURCE_SHA = "39cb226021d8b02c54850a739e4f0ac14946508b0bd1f1fbaedd3d16f8fe01e7"
 OFFICIAL_SPLIT_SHA = "9c6d87239035bbd37818497915c95f6df980f62ffdb7dbcf1e527b997b74dc65"
-# Exact bytes in the independently inspected 2026-12-05 E87 evidence archive.
+# Exact bytes in the independently inspected 2026-12-05 evidence archive.
 PINNED = {
     "smoke": {"smoke_predictions.json": "4791ed43340f1bcaff1fc0b8a3170e57b3736258d3618625ab79b41e9cae8484",
               "frames.jsonl": "b9cd4e0ab798d5febe36c6f092565911a9fcbab7831c8d6dd57462075bbb7116",

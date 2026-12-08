@@ -1,6 +1,7 @@
 """Three fixed KITTI Object validation examples with official camera-coordinate 3D boxes."""
 import argparse
 import csv
+import os
 from pathlib import Path
 import pickle
 
@@ -81,7 +82,7 @@ def examples(run, training, out):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run",required=True,type=Path)
-    p.add_argument("--training",type=Path,default=Path("/mnt/f/3D-Perception-Lab/data/kitti_object_val_v35/training"))
+    p.add_argument("--training",type=Path,default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_object_val_v35/training")
     p.add_argument("--out",required=True,type=Path)
     a=p.parse_args()
     examples(a.run,a.training,a.out)

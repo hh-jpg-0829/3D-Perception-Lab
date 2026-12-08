@@ -113,7 +113,8 @@ def test_invalid_heuristic_params(params):
 def test_independent_stage_resume_rejects_modified_outputs(tmp_path,monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
     from run_v4_full_pipeline import linux_path, stage
-    assert linux_path("F:/example folder/run") == "/mnt/f/example folder/run"
+    drive = "Q"
+    assert linux_path(f"{drive}:/example folder/run") == f"/mnt/{drive.lower()}/example folder/run"
     calls = []
     def test_job(path):
         calls.append(path)

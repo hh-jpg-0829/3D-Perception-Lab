@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from hashlib import file_digest, sha256
 from itertools import product
 import json
+import os
 from pathlib import Path
 import pickle
 import re
@@ -362,7 +363,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("phase",choices=("preflight","spot","final"))
     p.add_argument("--root",required=True,type=Path)
-    p.add_argument("--training",type=Path,default=Path("/mnt/f/3D-Perception-Lab/data/kitti_object_val_v35/training"))
+    p.add_argument("--training",type=Path,default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_object_val_v35/training")
     p.add_argument("--position",type=int,choices=SPOTS)
     args=p.parse_args()
     out=args.root/"audit_coverage"

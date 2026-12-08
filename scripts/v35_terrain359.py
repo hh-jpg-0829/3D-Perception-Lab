@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+import os
 from pathlib import Path
 from time import perf_counter
 from zipfile import ZipFile
@@ -249,6 +250,6 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--store", type=Path, default=Path("F:/3D-Perception-Lab"))
+    parser.add_argument("--store", type=Path, default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])))
     parser.add_argument("--out", type=Path, required=True)
     run(parser.parse_args())

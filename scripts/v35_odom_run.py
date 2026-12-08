@@ -12,8 +12,8 @@ from v33_odometry import KISS_PY, ROOT, plot, read_rows, score, write_table
 
 
 METHODS = ("I0", "I1", "I4", "I5")
-REPLICATION = Path("F:/3D-Perception-Lab/data/v34_holdout/replication")
-OLD = Path("F:/3D-Perception-Lab/outputs/v33_20261129_124751")
+REPLICATION = Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/v34_holdout/replication"
+OLD = Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "outputs/v33_20261129_124751"
 FILES = [*sorted((ROOT / "src/perception_lab").rglob("*.py")),
          *[ROOT / "scripts" / f for f in ("v35_odom_run.py", "v33_odometry.py",
             "v33_odometry_kiss.py", "v33_odometry_diagnose.py", "run_icp_odometry.py")],
@@ -24,6 +24,17 @@ def fingerprints():
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in FILES}
 
 
+def native_kiss_bindings():
+    """Fingerprint the installed package in the selected KISS interpreter."""
+    site = subprocess.check_output(
+        [str(KISS_PY), "-B", "-c", "import sysconfig; print(sysconfig.get_paths()['platlib'])"],
+        text=True,
+    ).strip()
+    package = Path(site) / "kiss_icp"
+    return {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(package.rglob("*")) if path.suffix in (".pyd", ".so")}
+
+
 def run(out):
     out.mkdir(exist_ok=False, parents=True)
     sources = fingerprints()
@@ -31,8 +42,7 @@ def run(out):
                   input=str(REPLICATION), methods=METHODS, source_sha256=sources,
                   official_release="kiss-icp==1.3.0", config=json.loads((ROOT/"configs/v33_odometry.json").read_bytes()),
                   evaluation="Unscaled first-frame and SE3 ATE, signed Z, RPE gaps 1/5/10, time from read to map update, all failures. Interrupted full-window ATE missing.",
-                  official_binding={str(p): hashlib.sha256(p.read_bytes()).hexdigest()
-                    for p in sorted((KISS_PY.parents[1]/"Lib/site-packages/kiss_icp").rglob("*.pyd"))})
+                  official_binding=native_kiss_bindings())
     if not freeze["official_binding"]:
         raise ValueError("Missing native KISS binding")
     (out/"freeze.json").write_text(json.dumps(freeze, indent=2), encoding="utf8")

@@ -1,57 +1,107 @@
 # 3D-Perception-Lab
 
-基于 nuScenes 和 KITTI 的自动驾驶三维感知实验与工程仓库，涵盖雷达辅助 LiDAR 缺损恢复、三维检测部署、地面分割与激光里程计。
+用 nuScenes 和 KITTI 研究多模态占据预测、雷达辅助 LiDAR 缺损恢复和三维检测部署，覆盖数据审计、模型训练、配对评测与算子剖析。
 
-**开发周期**　2026-11-19 – 2026-12-05
+**开发周期**　2026-11-19 至 2026-12-08
 
-| 核心成果 | 真实数据结果 |
+**实验覆盖**　nuScenes Full，630 个训练场景、70 个开发场景、150 个官方验证场景。预测使用 5,698 个完整验证窗口，当前扫恢复与检测使用 6,019 个关键帧。
+
+|核心成果|实测结果|
 |---|---|
-| **nuScenes · 雷达补点** | 冻结 CenterPoint 评测 **150 场景、6,019 帧**。模拟前向 30° 盲区的动态 AP 从静态补偿的 **5.9% 提高到 14.9%（+9.0 pp）**，比同点数速度置乱高 **2.1 pp**。[合成运动与门控测试](tests/test_v5_paired_inputs.py) |
-| **RTX 5090 · TensorRT FP16** | 稠密 BEV 主干和检测头 P50 **9.3 → 1.0 ms（9.0×）**，端到端 P50 **56 → 45 ms**。固定 **520 帧**子集 mAP 下降 **0.015 pp**。 |
-| **KITTI / SemanticKITTI · 感知与定位** | 在留出三序列上，几何增强 PointNet 扩展地面 IoU **0.83 → 0.88**，Huber 局部子图 ICP 的首帧对齐 ATE **1.3 → 0.66 m**。旋转框 IoU 修复在 **3,769 帧**冻结预测上复核。 |
+|三模态占据与动态预测|七组模型中，三模态 CNN 的当扫 30° 缺损区表现最佳，已知区占据 IoU **68.13%**、动态头 F1 **73.48%**。带雷达运动先验的时空 Transformer 在约 **+0.5 s** 的动态头 F1 最高，为 **41.57%**。|
+|雷达补点与冻结检测|单扫等点预算评测跑完 **22 组 / 132,418 条条件帧**，推理错误 **0**，2,200 条重复输出完全一致。512 点时三模态 CNN / Transformer 的前向动态 AP 为 **12.82% / 12.63%**，物理雷达门控为 **10.03%**。|
+|TensorRT 混合部署|RTX 5090 上，冻结 CenterPoint 的稠密 BEV 主干及检测头 FP16 P50 加速 **9.0×**（9.3 → 1.0 ms），端到端 P50 **56 → 45 ms**。固定 520 帧的 mAP 下降 **0.015 个百分点**。|
 
-pp 表示百分点。Clean 的官方评测为 50.0% mAP、60.7% NDS。门控雷达在模拟盲区提高了前向动态 AP，全图 NDS 相对置乱略低。TensorRT 采用混合部署，原始检测头数值误差超出预设阈值。KITTI 轨迹使用内部 ATE/RPE，地图为局部累积，聚类 AABB 为几何候选框。 [V5 完整报告](reports/v5_nuscenes_fullval_radar_benchmark.md) · [逐组检测与部署结果](reports/v5_full150_deployment_e87.md) · [KITTI 数值复核](reports/v4_final_completion_report.md) · [三序列对照](reports/v33_多场景独立评估.md) · [PointNet 在线计时](reports/v34_P3在线性能.md)
+![官方验证集未来占据和空闲空间 IoU](docs/figures/nuscenes_full_forecast.png)
 
-![150 场景五组检测对照与前向动态 AP 差值分布](docs/figures/v5_fullval_radar_recovery_main.png)
+[完整指标、评分口径与复现](docs/nuscenes_full_benchmark.md) · [全量检测原始汇总](docs/results/nuscenes_full/centerpoint.csv) · [RTX 5090 部署实测](reports/v5_full150_deployment.md)
 
-| 实景检测案例 | TensorRT 延迟与精度 |
+## 占据预测与模态干预
+
+输入历史观测为 −6/−4/−2/0 扫，未来目标为 +2/+6/+10 扫。按传感器时间戳进行因果匹配，射线监督区分 Occupied、Free 和 Unknown。七组模型各训练 10 轮、使用同一数据划分和随机种子，由开发集选权重。
+
+|模型|当扫缺损 Occ IoU|当扫动态 F1|未来 Occ IoU +2/+6/+10（%）|+10 动态 F1|
+|---|---:|---:|---:|---:|
+|当前帧延续|1.79%|0.00%|61.72 / 52.07 / 47.35|0.00%|
+|LiDAR CNN（M1）|67.13%|65.50%|73.14 / 66.16 / 62.01|33.83%|
+|LiDAR + 相机 CNN（M4）|67.60%|66.01%|73.31 / 66.22 / 62.09|34.98%|
+|LiDAR + 雷达 CNN（M5）|67.15%|70.91%|73.23 / 66.20 / 61.98|36.76%|
+|三模态 CNN（M7）|**68.13%**|**73.48%**|**73.35 / 66.42** / 62.24|38.07%|
+|LiDAR Transformer（T1）|54.90%|54.74%|72.96 / 66.10 / **62.35**|35.68%|
+|三模态 Transformer（T2）|55.06%|61.34%|72.76 / 65.84 / 62.03|39.80%|
+|三模态 Transformer + 运动先验（T3）|54.31%|66.70%|72.91 / 66.09 / 62.25|**41.57%**|
+
+表中 Occ IoU 只对射线可证的已知格计分。全图回波采用另一评分域，当前帧延续在三个时距均领先。+2/+6 扫没有精确同刻的官方动态框评分。T3 通过 **2,486 个新增可训练参数**引入可微平面速度残差，模型权重保持冻结时，五项输入干预产生以下变化（百分点，干预减正常输入）。[全部 22 个 BEV 条件与混淆计数](docs/results/nuscenes_full/bev.csv)
+
+|干预|当扫缺损 Occ IoU|当扫动态头 F1|+10 动态头 F1|
+|---|---:|---:|---:|
+|移除相机|−6.40|−4.85|−1.83|
+|移除原生雷达与运动先验|−0.02|−29.00|−10.88|
+|关闭运动先验、保留原生雷达|−1.31|−0.03|−1.09|
+|速度置零|+0.10|−3.95|−5.13|
+|速度置乱|−0.12|−6.21|−4.01|
+
+这些结果衡量冻结模型对输入变化的响应。它们受推理时特征分布变化影响，单种子也限定了跨训练复现的证据范围。
+
+## 三维恢复与冻结 CenterPoint
+
+### 单扫缺损、固定点数预算
+
+仅移除当前扫前向 30°，从因果历史的真实 LiDAR 点构造候选，将选中的历史补点传播到当前时刻并以 `dt=0` 输入同一冻结检测器。各组使用相同 6,019 帧、512/1,024 点预算及评分，补点不足时保留可见扫描。前向动态 AP 是自定义扇区指标，官方全图 mAP 范围为 **31.77%–33.43%**。
+
+|补点方法|512 点动态 AP|1,024 点动态 AP|1,024 点动态 ATE|1,024 点 NDS|
+|---|---:|---:|---:|---:|
+|物理门控雷达|10.03%|11.22%|0.480 m|39.12%|
+|三模态 CNN 后验排序|**12.82%**|12.70%|0.465 m|39.45%|
+|雷达先验 Transformer 后验排序|12.63%|**12.87%**|**0.464 m**|**39.46%**|
+
+512 点下，142 个可定义场景相对门控雷达的**场景等权**动态 AP 差分别为 **+3.39 [+1.22, +5.62]** 和 **+2.56 [+0.34, +4.72]** 个百分点（95% 配对场景 bootstrap，10,000 次）。整套帧合并计算的 AP 差使用另一统计量。1,024 点下，两种排序相对门控的场景等权区间均包含零。严格同源同预算的物理对照中，正确速度相对置乱的合并动态 AP 高 **1.14 / 1.43** 个百分点。
+
+1,024 点时，物理门控的全域 Chamfer 为 **0.725 m**，CNN / Transformer 排序升至 **1.053 / 0.995 m**。动态框内 Chamfer 从 **0.359 m** 降至 **0.324 / 0.331 m**。评分支持前景补点与全域覆盖的取舍，动态框 Chamfer 只对有定义的帧汇总。T2 在静态候选池排序，T3 在运动补偿池排序，跨池结果含候选坐标的变化。[候选池映射](scripts/v23_full_recovery_eval.py#L58) · [三维恢复汇总](docs/results/nuscenes_full/recovery.csv) · [逐场景 AP](docs/results/nuscenes_full/dynamic_scene_ap.csv)
+
+### 原版十扫雷达基准
+
+原版 V5 遮挡十扫中的五个最近物理扫描，保留真实逐点时间差并使用历史点补偿。在同一 150 场景上，原版干净输入的全图 mAP/NDS 为 **50.0% / 60.7%**，模拟盲区前向动态 AP 从静态补偿的 **5.9%** 提高到门控雷达的 **14.9%**，比同点数速度置乱高 **2.1 个百分点**。十扫和单扫缺损的输入与预算各有定义，数字在各自协议内解释。[十扫雷达基准与复现](reports/v5_nuscenes_fullval_radar_benchmark.md)
+
+![十扫协议下的雷达恢复检测对照](docs/figures/v5_fullval_radar_recovery_main.png)
+
+## 部署与性能剖析
+
+|项目|测量结果|
 |---|---|
-| ![固定选帧的三类实景检测案例](docs/figures/v5_radar_qualitative_cases.png) | ![RTX 5090 上的 TensorRT 延迟与 520 帧子集精度](docs/figures/v5_tensorrt_latency_accuracy.png) |
+|OpenPCDet 重复性|冻结输入与 CUDA 确定性配置后，原十扫协议的两个独立进程 100 帧预测 JSON 的 SHA-256 完全一致。|
+|RTX 5090 · ONNX / TensorRT 10.13 FP16|稠密部分由 TensorRT 执行，动态柱编码、框解码与 NMS 沿用 OpenPCDet。端到端约 **1.24×**，其余计算和 I/O 限制了整体提速。单扫新协议的检测评分采用原生 OpenPCDet 路径。|
+|CNN / Transformer 同窗推理|独占 Batch=1，150 个共同锚点各测两遍。M1 / T1 热缓存到 CPU 概率 P50 **3.71 / 6.19 ms**，输入已在 GPU 时模型 P50 **0.70 / 3.07 ms**。|
+|相机预缩放缓存|96 个真实窗口重复三次，输入与监督校验一致，数据准备从 **19.31 → 101.05 窗口/s（5.23×）**。|
+|CPU 雷达配准 Profile|完整双分支搜索用 cKDTree 降低局部耗时，稀疏门控单分支 P50 **22.31 → 29.87 ms（+33.9%）**。该试验使用 mini 的同一组输入，覆盖几何准备，未计模型前向。|
 
-## 本地 CPU 单元测试（无需数据集）
+|十扫协议的实景案例|RTX 5090 延迟与精度|
+|---|---|
+|![冻结选帧的检测框对照](docs/figures/v5_radar_qualitative_cases.png)|![TensorRT 部署延迟和 520 帧子集精度](docs/figures/v5_tensorrt_latency_accuracy.png)|
 
-在仓库根目录使用 Python 3.11 和 PowerShell。V5 雷达门控、速度传播及扇区评分使用合成输入，CPU 环境即可运行。PyTorch 相关的检测头测试在未安装 PyTorch 时跳过。
+## 局限与后续工作
+
+- **盲区细节损失。** T3 当扫缺损区占据 IoU 比三模态 CNN 低 **13.82 个百分点**。实现中有三处可能的限制：两次下采样后每个注意力 token 标称步长 **4 m**，[时序特征按四扫均值聚合](src/perception_lab/world_model/v24_model.py#L131)，[高分辨率跳连仅来自当扫 LiDAR](src/perception_lab/world_model/v24_model.py#L133)，因此缺损扇区无法从跳连直接取得实测细节。尚需独立消融确定各自贡献。[Patch 编码](src/perception_lab/world_model/v24_attention.py#L46) · [低 IoU 失败例](docs/figures/nuscenes_full_forecast_failure.png)
+- **实验边界。** 单训练种子，模拟扇区缺损，传统毫米波雷达点云。公开数据用测量时间戳近似观测可用时间。场景重采样刻画当前验证集的场景变化，真实车载干扰和多种子稳定性待验证。
+- **后续验证。** 用细粒度历史跳连与学习式时序聚合做独立消融，再扩展至 3D Occupancy 与 nuScenes-C 退化评测。TensorRT C++ Plugin 需先通过算子级数值校验和端到端 A/B 评价。
+
+## 复现与仓库结构
+
+CPU 单元测试使用合成数据。在 Python 3.11 环境从仓库根目录运行。缺少可选深度学习依赖的用例会跳过，并在输出中列出原因。
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -B -W error -m pytest -q -p no:cacheprovider tests/test_v5_paired_inputs.py tests/test_v5_paired_scores.py tests/test_v5_tensorrt.py tests/test_rotated_iou.py
+.\.venv\Scripts\python.exe -B -W error -m pytest -q -rs -p no:cacheprovider tests/test_v5_paired_inputs.py tests/test_v5_paired_scores.py tests/test_v5_tensorrt.py tests/test_rotated_iou.py tests/test_v23_full_windows.py tests/test_full_recovery.py tests/test_full_scene_metrics.py
 ```
 
-## 完整实验（需要数据集与权重）
+正式训练、检测与部署需要相应的公开数据、预训练权重和 GPU 环境。[Full 复现入口](docs/nuscenes_full_benchmark.md) · [GPU 实测版本](reports/logs/environment_v5.txt) · [LICENSE](LICENSE) · [第三方归属](NOTICE)
 
-V5 使用 nuScenes v1.0-trainval、冻结的 CenterPoint 权重和 OpenPCDet CUDA 环境。TensorRT 基准另需 NVIDIA GPU 和对应的 TensorRT 运行时。KITTI 复现使用相应的 Odometry／Object 数据、SemanticKITTI 标签及各实验指定的权重。模型版本、数据划分、校验值和评分命令见报告。 [nuScenes 复现](reports/v5_nuscenes_fullval_radar_benchmark.md#复核和复现) · [KITTI 复现](reports/v4_final_completion_report.md) · [数值门限](configs/v5_tensorrt_numeric_limits.json) · [软件许可](LICENSE) · [数据及第三方归属](NOTICE)
-
-V5 的 Linux 实测版本清单包含 GPU 驱动、CUDA Toolkit、PyTorch、OpenPCDet 源码提交、spconv、nuScenes devkit 和 TensorRT。 [V5 GPU 环境清单](reports/logs/environment_v5.txt) · [实验复核方法](reports/review_methods.md)
-
-## 前期原型与方法说明
-
-### nuScenes-mini 多模态原型
-
-在相同已知区、约 +0.5 s 的占据评价中，当前帧延续为 **37.9%**，LiDAR 时序模型 M1 为 **50.2%（+12.3 pp）**，三模态 M7 为 49.8%。全图障碍物回波采用另一口径，M7 为 **20.63%**，低于延续的 **32.21%**。固定最多 512 点、0.30 m 匹配容差的模拟盲区中，动态框三维 F-score 为静态 55.79%、雷达速度补偿 80.51%、速度置乱 55.53%；99.1% 的动态参考点来自同一场景。 [对齐图](docs/figures/mm_wm_alignment_check.png) · [BEV 预测图](docs/figures/mm_wm_bev_compare.png) · [三维补点图](docs/figures/mm_wm_3d_recovery_cases.png)
-
-### KITTI 感知、里程计与恢复
-
-- KITTI Odometry 上实现地面拟合、几何聚类、相机投影和连续配准。局部地图分别使用估计位姿与参考位姿累积，可用于检查垂直漂移。
-- [坐标约定](docs/coordinate_conventions.md) · [点云格式](docs/kitti_pointcloud.md) · [ROI 与体素](docs/pointcloud_processing.md) · [KITTI 数据划分](docs/v2_real_data_protocol.md)
-- [PointNet 训练协议](docs/v3_逐点地面实验方案.md) · [三序列评估](reports/v33_多场景独立评估.md) · [V4 复现与示例](docs/v4_reproduction_demo.md)
-
-## 仓库结构
-
-| 目录 | 内容 |
+|目录|内容|
 |---|---|
-| `src/perception_lab/` | 几何、点云、融合、里程计、学习、鲁棒性和世界模型 |
-| `scripts/` | 批处理实验、评测、绘图和部署入口 |
-| `tests/` | 算法单测和合成输入的集成测试 |
-| `configs/` | 实验配置与数值门限 |
-| `docs/`、`reports/` | 方法说明、展示图、实测记录和复现步骤 |
+|`src/perception_lab/`|世界模型、三维几何、点云、融合、里程计与鲁棒性|
+|`scripts/`、`configs/`|训练、几何与检测评分、部署入口及冻结协议|
+|`tests/`|合成输入的算法和集成测试|
+|`docs/`、`reports/`|方法、技术图表、公开指标及复现说明|
+
+[KITTI / SemanticKITTI 三序列评估](reports/v33_多场景独立评估.md) · [PointNet 在线计时](reports/v34_P3在线性能.md) · [KITTI 旋转框与 V4 复核](reports/v4_final_completion_report.md) · [坐标约定](docs/coordinate_conventions.md)

@@ -1,0 +1,20 @@
+{
+  "protocol": "full-partition-free-v1",
+  "authorized_on": "2026-12-07",
+  "authorization": "允许独立复核后按分区平均 Free 15%–75%、逐帧 Free 非零放行",
+  "reference_protocol": "preserve original per-frame gate and all of its diagnostics",
+  "splits": ["train", "dev"],
+  "primary_frames_per_split": 20,
+  "replication_scenes_per_split": 20,
+  "mean_free_bounds_exclusive": [0.15, 0.75],
+  "per_frame_free_min_exclusive": 0,
+  "constant_known_occ_iou_max_exclusive": 0.90,
+  "replication_design_sha256": "7907ccfa42f48dff63b5369fc74ec792626c14c6d48c4690ffe4823c59a83a98",
+  "replication_anchors_sha256": "5cbf5b83e67e39768c4cc1a04008b0d802af8899068b0194be474068a053236a",
+  "native_reference_sha256": "2af41e046c100b6cb43003e1c9af309cb994e38ca3745234ce17620b599c8c54",
+  "requires_reference_traversal_exact": true,
+  "requires_synthetic_shadow_pass": true,
+  "requires_full_payload_verification": true,
+  "remove_low_coverage_frames": false,
+  "official_val_for_model_selection": false
+}

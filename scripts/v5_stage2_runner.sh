@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E87 Stage 2. Launch only this file with Bash. Does not install packages or score the pilot.
+# Frozen V5 Stage 2 deployment replay. Does not install packages or score the pilot.
 # The first line of live output gives the resume directory. Interrupted attempts stay on disk.
 set -Eeuo pipefail
 umask 077
@@ -8,13 +8,13 @@ usage() {
     cat <<'USAGE'
 Usage: bash v5_stage2_runner.sh [--print-commands|--help]
 
-E87 defaults point to recheck_20261205_165140. V5_PHASE2_RUN sets a fresh or
-previously initialized run directory. Leave it unset for a new timestamped run.
+Point V5_RETRY at the completed V5 archive. It defaults to outputs/v5 under
+PERCEPTION_STORE or the repository. Leave V5_PHASE2_RUN unset for a new run.
 V5_RETRY, V5_SRC, V5_DEP, V5_REPO, V5_PYTHON, V5_TRT_OVERLAY, V5_TRT_LIB,
 V5_DATA, V5_PAIRED, V5_SCORES, V5_SMOKE, V5_CKPT, V5_META_RECEIPT,
 V5_BENCH, V5_FIGURES and V5_NUMERIC_LIMITS may override explicit inputs.
 V5_SCORE_WAIT_SECONDS (default 14400), V5_OVERLAY_WAIT_SECONDS (default 900);
-set to 0 for a single check. Run under the same E87 user/runtime as frozen Clean.
+set to 0 for a single check. Use the same detector runtime as frozen Clean.
 --print-commands prints the exact Python CLI arguments without touching disk or GPU.
 USAGE
 }
@@ -28,12 +28,14 @@ case "${1:-}" in
 esac
 (( $# <= 1 )) || { usage >&2; exit 64; }
 
-RETRY=${V5_RETRY:-/root/autodl-tmp/outputs/v5_nuscenes_full_20261205_163701/recheck_20261205_165140}
-SRC=${V5_SRC:-$RETRY/paired_source_release_1759/official_scoring_final/frontal_atan2_v1}
-DEP=${V5_DEP:-$SRC/deployment_release}
-REPO=${V5_REPO:-$RETRY/pcdet_src/OpenPCDet-2cb28fd7614331094f5f93f991535f5c3ca34e1a}
-PY=${V5_PYTHON:-/tmp/v5_runtime_165140/bin/python}
-OVERLAY=${V5_TRT_OVERLAY:-/tmp/v5_trt_overlay_20261205}
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+PROJECT=$(dirname -- "$SCRIPT_DIR")
+RETRY=${V5_RETRY:-${PERCEPTION_STORE:-$PROJECT}/outputs/v5}
+SRC=${V5_SRC:-$SCRIPT_DIR}
+DEP=${V5_DEP:-$SCRIPT_DIR}
+REPO=${V5_REPO:-${OPENPCDET_ROOT:-$PROJECT/external/OpenPCDet}}
+PY=${V5_PYTHON:-$(command -v python3)}
+OVERLAY=${V5_TRT_OVERLAY:-$RETRY/tensorrt_overlay}
 LIB=${V5_TRT_LIB:-$OVERLAY/tensorrt_libs}
 DATA=${V5_DATA:-$RETRY/fullval_v1}
 PAIRED=${V5_PAIRED:-$RETRY/paired_full_deterministic}
@@ -43,7 +45,7 @@ CKPT=${V5_CKPT:-$RETRY/cbgs_pp_centerpoint_nds6070.pth}
 META_RECEIPT=${V5_META_RECEIPT:-$RETRY/receipts_v1/v1.0-trainval_meta.csv}
 BENCH=${V5_BENCH:-$DEP/benchmark_tensorrt_v5.py}
 FIG=${V5_FIGURES:-$DEP/v5_result_figures.py}
-LIMITS=${V5_NUMERIC_LIMITS:-$DEP/v5_tensorrt_numeric_limits.json}
+LIMITS=${V5_NUMERIC_LIMITS:-$PROJECT/configs/v5_tensorrt_numeric_limits.json}
 SCORE_WAIT=${V5_SCORE_WAIT_SECONDS:-14400}
 OVERLAY_WAIT=${V5_OVERLAY_WAIT_SECONDS:-900}
 RUN=${V5_PHASE2_RUN:-}
@@ -246,7 +248,7 @@ initialize() {
     export PYTHONPATH="$SRC:$REPO"
     export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
     export TMPDIR
-    TMPDIR=$(mktemp -d /tmp/v5_stage2_XXXXXXXX)
+    TMPDIR=$(mktemp -d "$RUN/attempts_tmp_XXXXXXXX")
     export MPLBACKEND=Agg MPLCONFIGDIR="$TMPDIR/matplotlib"
     "$PY" -B - "$RUN/stage2.lock.json" "${BASH_SOURCE[0]}" "$BENCH" "$FIG" "$LIMITS" "$CKPT" "$META_RECEIPT" \
         "$PY" "$RETRY" "$SRC" "$DEP" "$REPO" "$DATA" "$PAIRED" "$SCORES" "$SMOKE" "$OVERLAY" "$LIB" <<'PY'

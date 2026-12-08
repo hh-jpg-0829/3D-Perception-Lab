@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 from contextlib import ExitStack
+import os
 from pathlib import Path
 
 import numpy as np
@@ -21,8 +22,8 @@ from v34_latency import checkpoint
 def main():
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--outputs", default=Path("F:/3D-Perception-Lab/outputs"), type=Path)
-    parser.add_argument("--data", default=Path("F:/3D-Perception-Lab/data/kitti_odometry/sequences"), type=Path)
+    parser.add_argument("--outputs", default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "outputs", type=Path)
+    parser.add_argument("--data", default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_odometry/sequences", type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(1)

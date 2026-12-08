@@ -93,7 +93,7 @@ def test_sensor_log_positive_timezone_survives_inventory_and_extract(tmp_path_fa
     assert rc == 0 and rows[name]['status'] == 'EXTRACTED' and (root / name).read_bytes() == payload
 
 
-@pytest.mark.parametrize('bad', ['../escape', 'C:/folder', 'samples/CAM_FRONT/a.jpg',
+@pytest.mark.parametrize('bad', ['../escape', 'Q:/' + 'fixture', 'samples/CAM_FRONT/a.jpg',
                                  'samples/LIDAR_TOP/../outside.pcd.bin',
                                  'sweeps/RADAR_FRONT/CON.pcd', 'sweeps/RADAR_FRONT/a\\b.pcd',
                                  'v1.0-trainval/other.json', 'maps/bad.png'])
@@ -148,8 +148,10 @@ def test_existing_directory_redirection_rejected(tmp_path, monkeypatch):
         import _winapi
         try:
             _winapi.CreateJunction(str(elsewhere), str(root / 'samples'))
-        except PermissionError:
-            # AppContainer may forbid even junctions. Simulate the lstat fields supplied by NTFS.
+        except OSError as error:
+            if not isinstance(error, PermissionError) and error.winerror not in (1, 50):
+                raise
+            # exFAT lacks junctions and a sandbox may deny them. Exercise the same NTFS status bit.
             component = root / 'samples'
             component.mkdir(exist_ok=True)
             real_lstat = Path.lstat

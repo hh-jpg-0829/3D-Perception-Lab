@@ -17,8 +17,8 @@ from v35_detect_run import MODEL, SPLIT, YAMLS, now, paths_for_frame, sha
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/v4_detector.json"
-P40 = Path("/mnt/f/3D-Perception-Lab")
-SOURCE = Path("/opt/perception34/OpenPCDet")
+P40 = Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1]))
+SOURCE = Path(os.environ.get("OPENPCDET_ROOT", Path(__file__).resolve().parents[1] / "external/OpenPCDet"))
 OLD = P40 / "outputs/v35_20261129/object_infer/run"
 CHECKPOINT = P40 / "outputs/v34_round_20261129_b/pointpillars/official_model.download"
 TRAIN = P40 / "data/kitti_object_val_v35/training"

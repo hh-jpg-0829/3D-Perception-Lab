@@ -100,7 +100,7 @@ def test_shadow_proxy_requires_nearer_surface_and_correct_height():
     matrix=blocker_matrix(grid,[-.85,0,1.2],1.)
     hit=np.zeros((6,2,3),dtype=bool)
     hit[2,1,1]=True
-    shadow=np.asarray(matrix@hit.ravel()).reshape(6,2,3)
+    shadow=np.asarray(matrix @ hit.ravel()).reshape(6,2,3)
     assert shadow[4,1,1] and not shadow[2,1].any()
     assert not shadow[4,0].any()
     assert not shadow[4,1,2]

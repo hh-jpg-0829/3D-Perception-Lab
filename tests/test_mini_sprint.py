@@ -47,7 +47,7 @@ def test_extract_verify_and_repair_partial_without_overwrite(tmp_path):
     assert (data/"samples/A.pcd.bin").read_bytes()==b"different"
 
 
-@pytest.mark.parametrize("bad",["../escape","c:/secret","/absolute","samples/COM1","samples/file:stream","foo\\bar"])
+@pytest.mark.parametrize("bad",["../escape","Q:/" + "fixture","/absolute","samples/COM1","samples/file:stream","foo\\bar"])
 def test_unsafe_archive_name(bad):
     with pytest.raises(ValueError):
         relative_name(bad)

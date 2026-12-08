@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import pickle
 import tempfile
@@ -57,7 +58,7 @@ def main():
     parser.add_argument("--frozen",type=Path,required=True,help="Completed primary Object-val score directory")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
-    src=Path("/opt/perception34/OpenPCDet/pcdet/datasets/kitti/kitti_object_eval_python")
+    src=Path(os.environ.get("OPENPCDET_ROOT", Path(__file__).resolve().parents[1] / "external/OpenPCDet")) / "pcdet/datasets/kitti/kitti_object_eval_python"
     receipt=json.loads((args.frozen/"receipt.json").read_bytes())
     if receipt["input_kind"]!="real_object_validation" or receipt["frames"]!=3769:
         raise RuntimeError("Need completed official validation scoring first")

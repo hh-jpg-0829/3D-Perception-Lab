@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 import csv
 import json
+import os
 from pathlib import Path
 import pickle
 import tempfile
@@ -10,9 +11,9 @@ import tempfile
 from v35_ap_score import CLASSES, configure, score, sha, write_csv
 
 
-P40 = Path("/mnt/f/3D-Perception-Lab")
+P40 = Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1]))
 TRAIN = P40/"data/kitti_object_val_v35/training"
-SOURCE = Path("/opt/perception34/OpenPCDet/pcdet/datasets/kitti/kitti_object_eval_python")
+SOURCE = Path(os.environ.get("OPENPCDET_ROOT", Path(__file__).resolve().parents[1] / "external/OpenPCDet")) / "pcdet/datasets/kitti/kitti_object_eval_python"
 WHEELS = P40/"outputs/v35_20261129/ap_environment/wheels"
 
 

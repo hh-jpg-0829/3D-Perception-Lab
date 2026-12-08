@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import pickle
 
@@ -65,7 +66,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
     p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--training",type=Path,default=Path("F:/3D-Perception-Lab/data/kitti_object_val_v35/training"))
+    p.add_argument("--training",type=Path,default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_object_val_v35/training")
     args=p.parse_args()
     args.output.mkdir(parents=True,exist_ok=False)
     primary=args.root/"r2/full_scores"

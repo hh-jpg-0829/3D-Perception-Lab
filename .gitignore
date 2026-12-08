@@ -16,7 +16,10 @@ outputs/
 *.plan
 *.tar.gz
 *.tgz
+*.gz
 *.zip
+*.7z
+*.safetensors
 *.bin
 *.pcd
 *.ply
@@ -29,6 +32,8 @@ outputs/
 # Generated PDF copies of reports; the Markdown originals are tracked
 /reports/*.pdf
 /reports/archive/
+/reports/experiments/
+/reports/v5_full150_deployment_e87.md
 
 # Local career and interview notes
 /docs/resume_20261207/
@@ -39,4 +44,26 @@ outputs/
 !.env.example
 *.pem
 *.key
-/reports/archive/
+known_hosts*
+
+# Local experiment operations and private bundles
+/scripts/*_handoff.py
+/scripts/v23_full_cloud_run.sh
+/scripts/v23_full_centerpoint_*.sh
+/scripts/v23_full_feedback.py
+/scripts/v23_full_live_snapshot.py
+/scripts/v23_full_operator_suite.sh
+/scripts/v23_full_private_summary.py
+/scripts/v23_full_server_preflight.py
+/scripts/v23_full_sol_bundle.py
+/scripts/v23_full_source_snapshot.py
+/scripts/v23_full_status.py
+/scripts/v24_after_formal_retry.py
+/scripts/v24_compare_delivery.sh
+/scripts/v24_parallel_*.py
+/scripts/v24_pre_t1_*
+/scripts/v24_rental_*
+/tests/test_v24_after_formal_retry.py
+/tests/test_v24_parallel_*.py
+/tests/test_v24_pre_t1_*.py
+/tests/test_v24_rental_*

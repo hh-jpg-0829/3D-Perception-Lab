@@ -173,9 +173,9 @@ def main(args):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source",type=Path,default=Path("/opt/perception34/OpenPCDet"))
-    parser.add_argument("--checkpoint",type=Path,default=Path("/mnt/f/3D-Perception-Lab/outputs/v34_round_20261129_b/pointpillars/official_model.download"))
-    parser.add_argument("--training",type=Path,default=Path("/mnt/f/3D-Perception-Lab/data/kitti_object_val_v35/training"))
+    parser.add_argument("--source",type=Path,default=Path(os.environ.get("OPENPCDET_ROOT", Path(__file__).resolve().parents[1] / "external/OpenPCDet")))
+    parser.add_argument("--checkpoint",type=Path,default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "outputs/v34_round_20261129_b/pointpillars/official_model.download")
+    parser.add_argument("--training",type=Path,default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_object_val_v35/training")
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--wait-timeout",type=float,default=10800.,help="Maximum waiting seconds per staged input; excluded from inference latency")
     main(parser.parse_args())

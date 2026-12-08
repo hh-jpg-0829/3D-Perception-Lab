@@ -204,7 +204,7 @@ def main():
     parser.add_argument("mode",choices=("controls","object-val"))
     parser.add_argument("--wheels",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
-    parser.add_argument("--source",type=Path,default=Path("/opt/perception34/OpenPCDet/pcdet/datasets/kitti/kitti_object_eval_python"))
+    parser.add_argument("--source",type=Path,default=Path(os.environ.get("OPENPCDET_ROOT", Path(__file__).resolve().parents[1] / "external/OpenPCDet")) / "pcdet/datasets/kitti/kitti_object_eval_python")
     parser.add_argument("--gt",type=Path)
     parser.add_argument("--split",type=Path)
     parser.add_argument("--det-ids",type=Path)

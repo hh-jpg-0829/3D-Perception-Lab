@@ -1,6 +1,7 @@
 """Replay 05 I1 and I4 final correspondences; labels/reference are diagnostic only."""
 import argparse
 from collections import deque
+import os
 from pathlib import Path
 
 import numpy as np
@@ -207,8 +208,8 @@ def diagnose(root, archive, out):
 
 if __name__=="__main__":
     arg=argparse.ArgumentParser(description=__doc__)
-    arg.add_argument("--data",type=Path,default=Path("F:/3D-Perception-Lab/data/kitti_odometry"))
-    arg.add_argument("--archive",type=Path,default=Path("F:/3D-Perception-Lab/outputs/v33_20261129_124751/odometry_final/05"))
+    arg.add_argument("--data",type=Path,default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_odometry")
+    arg.add_argument("--archive",type=Path,default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "outputs/v33_20261129_124751/odometry_final/05")
     arg.add_argument("--out",type=Path,required=True)
     a=arg.parse_args()
     diagnose(a.data,a.archive,a.out)

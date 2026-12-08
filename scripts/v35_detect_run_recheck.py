@@ -51,7 +51,7 @@ def compare(run,training,out):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run",required=True,type=Path)
-    parser.add_argument("--training",type=Path,default=Path("/mnt/f/3D-Perception-Lab/data/kitti_object_val_v35/training"))
+    parser.add_argument("--training",type=Path,default=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_object_val_v35/training")
     parser.add_argument("--out",required=True,type=Path)
     args=parser.parse_args()
     compare(args.run,args.training,args.out)

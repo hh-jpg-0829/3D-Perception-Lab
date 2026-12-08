@@ -27,7 +27,7 @@ from v33_odometry_diagnose import roll_pitch
 
 ROOT=Path(__file__).resolve().parents[1]
 DEFAULT=ROOT/"configs/v33_odometry.json"
-KISS_PY=Path("E:/3D-Perception-Envs/v33-kiss-1.3.0/Scripts/python.exe")
+KISS_PY=Path(os.environ.get("KISS_PYTHON", sys.executable))
 
 
 def memory_bytes():

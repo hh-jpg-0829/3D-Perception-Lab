@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from datetime import datetime, timezone
+import os
 from pathlib import Path
 
 from v33_odometry import ROOT, custom_sequence, read_rows, score, write_table
@@ -29,7 +30,7 @@ def trial(out):
     for seq,first,last in windows:
         dest=out/seq
         dest.mkdir()
-        root=Path("F:/3D-Perception-Lab/data/kitti_odometry")
+        root=Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/kitti_odometry"
         custom_sequence(root,seq,list(range(first,last+1)),"I4",dest,cfg)
         score(root,seq,dest,"I4")
         for length,path in ((4,OLD/"odometry/development"/seq/"all/I4"),(2,dest)):

@@ -16,8 +16,8 @@ from mini_archive import prepare
 
 
 REPO = Path(__file__).resolve().parents[1]
-DATA = Path("F:/3D-Perception-Lab/data/nuscenes_mini")
-OUTPUTS = Path("F:/3D-Perception-Lab/outputs")
+DATA = Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "data/nuscenes_mini"
+OUTPUTS = Path(os.environ.get("PERCEPTION_STORE", Path(__file__).resolve().parents[1])) / "outputs"
 CONFIG = REPO/"configs/wm_mm_mini.json"
 FIGURES = ("mm_wm_alignment_check.png", "mm_wm_bev_compare.png", "mm_wm_3d_recovery_cases.png")
 sys.path.insert(0, str(REPO/"src"))

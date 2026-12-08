@@ -1,6 +1,6 @@
 # V5 真实实验汇总
 
-证据包 `v5_e87_all_experiment_evidence.tar.gz`，SHA-256 `14ac46f3e2b22848cf5381b6da8d0224b9d7753e498219f6a69bfad8f39d90dc`。
+全量实验原始证据包 SHA-256 `14ac46f3e2b22848cf5381b6da8d0224b9d7753e498219f6a69bfad8f39d90dc`。
 
 ## Stage 0 · 冻结检测器的实测基线
 

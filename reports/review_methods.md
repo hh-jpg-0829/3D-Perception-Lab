@@ -7,4 +7,4 @@
 | KITTI V4 数值复算 | 对原预测框重算旋转交集及完整验证集评分。共同平移性质测试与双精度参考积分核对，保留受影响框的行级证据。 | 17 个分支共享冻结预测、类别、难度与 R40 规则。模拟退化的观察仍以原始实测行作参照。 |
 | 语义地面及激光里程计 | 对冻结 ROI 行重算 TP、FP、FN。轨迹按同一参考段复算 ATE/RPE，并记录逐序列失效。 | 分割按序列和种子报告。里程计区分首帧对齐与全局对齐，验证覆盖有限的连续窗口。 |
 
-[V5 数据和执行入口](v5_nuscenes_fullval_radar_benchmark.md#复核和复现) · [TensorRT 精度与耗时](v5_full150_deployment_e87.md) · [KITTI V4](v4_final_completion_report.md) · [地面与里程计](v33_多场景独立评估.md)
+[V5 数据和执行入口](v5_nuscenes_fullval_radar_benchmark.md#复核和复现) · [TensorRT 精度与耗时](v5_full150_deployment.md) · [KITTI V4](v4_final_completion_report.md) · [地面与里程计](v33_多场景独立评估.md)
