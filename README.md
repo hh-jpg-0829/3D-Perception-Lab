@@ -1,5 +1,9 @@
 # 3D-Perception-Lab
 
+![nuScenes scene-0103 的实景相机、静态补点、雷达速度补偿与 M7 补点四联演示](docs/figures/demo_blindzone_centerpoint_recovery.gif)
+
+**实景演示 · nuScenes 官方 Val `scene-0103`**　连续 12 个关键帧，当前扫模拟前向 30° 缺损、512 点预算。比较 Static、雷达速度补偿与 M7 的冻结 CenterPoint 框。点云重算与输入校验状态标在各面板下方。[演示口径、复现与数据归属](docs/portfolio_demos.md)
+
 用 nuScenes 和 KITTI 研究多模态占据预测、雷达辅助 LiDAR 缺损恢复和三维检测部署，覆盖数据审计、模型训练、配对评测与算子剖析。
 
 **开发周期**　2026-11-19 至 2026-12-08
@@ -17,6 +21,10 @@
 [完整指标、评分口径与复现](docs/nuscenes_full_benchmark.md) · [全量检测原始汇总](docs/results/nuscenes_full/centerpoint.csv) · [RTX 5090 部署实测](reports/v5_full150_deployment.md)
 
 ## 占据预测与模态干预
+
+![同一实景片段的受损 LiDAR、M7 当前占据、T3 未来动态预测与未来实测回波](docs/figures/demo_multimodal_bev_world_model.gif)
+
+**M7 / T3 · 同一真实片段**　M7 使用受损当扫重建当前盲区。T3 沿用正式评测的干净历史窗口预测 +10 扫（约 0.5 s），与未来实测回波和可用的同刻动态标注并排对照。[逐帧核验与复现](docs/portfolio_demos.md)
 
 输入历史观测为 −6/−4/−2/0 扫，未来目标为 +2/+6/+10 扫。按传感器时间戳进行因果匹配，射线监督区分 Occupied、Free 和 Unknown。七组模型各训练 10 轮、使用同一数据划分和随机种子，由开发集选权重。
 

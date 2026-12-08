@@ -25,6 +25,12 @@ annotations, and this project's experimental results.
 https://www.nuscenes.org/terms-of-use
 https://github.com/nutonomy/nuscenes-devkit
 
+The two nuScenes demonstration GIFs in docs/figures/ are adaptations of
+Motional's nuScenes v1.0 data. They are shared under CC BY-NC-SA 4.0.
+Changes include resizing, sector overlays, and synchronized model panels.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+See docs/portfolio_demos.md for scene, processing and evaluation details.
+
 The KITTI Vision Benchmark is by Andreas Geiger, Philip Lenz, Christoph
 Stiller, and Raquel Urtasun, from KIT and Toyota Technological Institute at
 Chicago. Its datasets are CC BY-NC-SA 3.0. SemanticKITTI is by Jens Behley
